@@ -1,0 +1,156 @@
+post:
+  tags: [Companies]
+  summary: Create new company
+  description: >
+    Creates a new company for the authenticated user's organization.
+    Non-admin users trigger a notification for the account owner.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [companyName, companyType, phone, email, contactPersonName]
+          properties:
+            companyName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: Smith & Associates Law Firm
+            companyType:
+              type: string
+              example: Law Firm
+            website:
+              type: string
+              format: uri
+              maxLength: 255
+              example: https://smithlaw.com
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+              example: "+1-555-222-3333"
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              example: info@smithlaw.com
+            address:
+              type: string
+              maxLength: 255
+              example: 100 Legal Ave
+            city:
+              type: string
+              maxLength: 100
+              example: Miami
+            state:
+              type: string
+              maxLength: 50
+              example: FL
+            zipCode:
+              type: string
+              maxLength: 10
+              pattern: '^[\d\-\s]+$'
+              example: "33101"
+            contactPersonName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: John Smith
+            contactPersonTitle:
+              type: string
+              maxLength: 100
+              example: Managing Partner
+            contactPersonEmail:
+              type: string
+              format: email
+              maxLength: 255
+              example: john@smithlaw.com
+            contactPersonPhone:
+              type: string
+              minLength: 10
+              maxLength: 20
+              example: "+1-555-222-4444"
+            specialties:
+              type: string
+              maxLength: 1000
+              example: Personal Injury, Medical Malpractice
+            practiceAreas:
+              type: string
+              maxLength: 1000
+              example: Civil Litigation, Insurance Claims
+            establishedYear:
+              type: integer
+              minimum: 1800
+              example: 2005
+            employeeCount:
+              type: string
+              enum: ["1-10", "11-50", "51-200", "201-500", "500+"]
+              example: "11-50"
+            accountOwner:
+              type: integer
+              description: User ID of the account owner
+            partnershipStatus:
+              type: string
+              enum: [active, inactive, pending, suspended]
+              default: pending
+            partnershipStartDate:
+              type: string
+              format: date
+            referralAgreement:
+              type: boolean
+              default: false
+            commissionRate:
+              type: number
+              minimum: 0
+              maximum: 100
+              example: 25
+            paymentTerms:
+              type: string
+              maxLength: 500
+            contractDetails:
+              type: string
+              maxLength: 2000
+            notes:
+              type: string
+              maxLength: 2000
+            tags:
+              type: string
+              maxLength: 500
+  responses:
+    201:
+      description: Company created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Company created successfully
+                  data:
+                    type: object
+                    properties:
+                      company:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          companyName:
+                            type: string
+                          companyType:
+                            type: string
+                          partnershipStatus:
+                            type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,359 @@
+get:
+  tags: [Contacts]
+  summary: Get contact details
+  description: Returns one Contact row and contact Activity rows.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Contact ID
+  responses:
+    200:
+      description: Contact details retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      contact:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          type:
+                            type: string
+                          firstName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                            nullable: true
+                          dateOfBirth:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          companyName:
+                            type: string
+                            nullable: true
+                          companyType:
+                            type: string
+                            nullable: true
+                          contactPersonName:
+                            type: string
+                            nullable: true
+                          contactPersonTitle:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                          phone:
+                            type: string
+                            nullable: true
+                          address:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                            nullable: true
+                          state:
+                            type: string
+                            nullable: true
+                          zipCode:
+                            type: string
+                            nullable: true
+                          website:
+                            type: string
+                            nullable: true
+                          specialties:
+                            type: string
+                            nullable: true
+                          practiceAreas:
+                            type: string
+                            nullable: true
+                          createdFrom:
+                            type: string
+                          sourceId:
+                            type: integer
+                            nullable: true
+                          lastActivity:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          notes:
+                            type: string
+                            nullable: true
+                          tags:
+                            type: object
+                            nullable: true
+                          active:
+                            type: boolean
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+                      interactions:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            organizationId:
+                              type: integer
+                            entityType:
+                              type: string
+                            entityId:
+                              type: integer
+                            action:
+                              type: string
+                            userId:
+                              type: integer
+                              nullable: true
+                            description:
+                              type: string
+                              nullable: true
+                            changes:
+                              type: object
+                              nullable: true
+                            metadata:
+                              type: object
+                              nullable: true
+                            occurredAt:
+                              type: string
+                              format: date-time
+                            createdAt:
+                              type: string
+                              format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+patch:
+  tags: [Contacts]
+  summary: Update contact
+  description: Updates Contact columns by ID.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Contact ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            type:
+              type: string
+              enum: [personal, business, clinic, partner]
+            firstName:
+              type: string
+            lastName:
+              type: string
+            dateOfBirth:
+              type: string
+              format: date
+            companyName:
+              type: string
+            companyType:
+              type: string
+              enum: [Law Firm, Medical Clinic, Doctor, Attorney, Insurance, Business, Other]
+            contactPersonName:
+              type: string
+            contactPersonTitle:
+              type: string
+            email:
+              type: string
+              format: email
+            phone:
+              type: string
+            address:
+              type: string
+            city:
+              type: string
+            state:
+              type: string
+            zipCode:
+              type: string
+            website:
+              type: string
+              format: uri
+            specialties:
+              type: string
+            practiceAreas:
+              type: string
+            createdFrom:
+              type: string
+              enum: [lead, clinic, partner, manual, import]
+            sourceId:
+              type: integer
+              nullable: true
+            lastActivity:
+              type: string
+              format: date-time
+              nullable: true
+            notes:
+              type: string
+            tags:
+              type: object
+            active:
+              type: boolean
+  responses:
+    200:
+      description: Contact updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      contact:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          type:
+                            type: string
+                          firstName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                            nullable: true
+                          dateOfBirth:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          companyName:
+                            type: string
+                            nullable: true
+                          companyType:
+                            type: string
+                            nullable: true
+                          contactPersonName:
+                            type: string
+                            nullable: true
+                          contactPersonTitle:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                          phone:
+                            type: string
+                            nullable: true
+                          address:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                            nullable: true
+                          state:
+                            type: string
+                            nullable: true
+                          zipCode:
+                            type: string
+                            nullable: true
+                          website:
+                            type: string
+                            nullable: true
+                          specialties:
+                            type: string
+                            nullable: true
+                          practiceAreas:
+                            type: string
+                            nullable: true
+                          createdFrom:
+                            type: string
+                          sourceId:
+                            type: integer
+                            nullable: true
+                          lastActivity:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          notes:
+                            type: string
+                            nullable: true
+                          tags:
+                            type: object
+                            nullable: true
+                          active:
+                            type: boolean
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Contacts]
+  summary: Delete contact
+  description: Sets active to false on a Contact row.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Contact ID
+  responses:
+    200:
+      description: Contact deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Contact deleted successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

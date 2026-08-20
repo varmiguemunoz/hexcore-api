@@ -1,0 +1,58 @@
+get:
+  tags: [Common]
+  summary: Get marketing channels
+  description: >
+    Returns active lead marketing channel catalog rows for the authenticated
+    user's organization. These values populate lead marketing attribution
+    dropdowns.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Marketing channels retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, organizationId, code, name, displayOrder, isSystem, active, createdAt]
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        organizationId:
+                          type: integer
+                          example: 8
+                        code:
+                          type: string
+                          example: google_ads
+                        name:
+                          type: string
+                          example: Google Ads
+                        displayOrder:
+                          type: integer
+                          example: 0
+                        isSystem:
+                          type: boolean
+                          example: true
+                        active:
+                          type: boolean
+                          example: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                          example: '2026-05-18T10:16:27.000Z'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

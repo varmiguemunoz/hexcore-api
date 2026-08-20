@@ -1,0 +1,55 @@
+get:
+  tags: [Common]
+  summary: Get file categories
+  description: >
+    Returns active case file category catalog rows for the authenticated user's
+    organization. These values populate file upload category dropdowns in the
+    case file management UI.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: File categories retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, organizationId, code, name, isSystem, active, createdAt]
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        organizationId:
+                          type: integer
+                          example: 8
+                        code:
+                          type: string
+                          example: medical_records
+                        name:
+                          type: string
+                          example: Medical Records
+                        isSystem:
+                          type: boolean
+                          example: true
+                        active:
+                          type: boolean
+                          example: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                          example: '2026-05-18T10:16:27.000Z'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

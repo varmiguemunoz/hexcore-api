@@ -1,0 +1,49 @@
+delete:
+  tags: [Permissions]
+  summary: Revoke permissions from role
+  description: >
+    Revokes one or more permissions from a role by their IDs.
+    Requires the `revoke_permission` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [roleId, permissionIds]
+          properties:
+            roleId:
+              type: integer
+              description: Role ID to revoke permissions from
+              example: 2
+            permissionIds:
+              type: array
+              items:
+                type: integer
+              description: Array of permission IDs to revoke
+              example: [3, 5]
+  responses:
+    200:
+      description: Permissions revoked successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Permissions revoked successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,277 @@
+get:
+  tags: [Partners]
+  summary: Get partner hierarchy by ID
+  description: >
+    Returns partner hierarchy with legacy partner payload plus sectioned data
+    for organization, contact, profile, key contacts, and activity/history.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  responses:
+    200:
+      description: Partner hierarchy fetched successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner hierarchy fetched successfully
+                  data:
+                    type: object
+                    properties:
+                      partner:
+                        type: object
+                        description: Legacy partner payload (backward compatible)
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          partnerType:
+                            type: string
+                          organizationName:
+                            type: string
+                          relationshipStatus:
+                            type: string
+                            nullable: true
+                          relationshipOwnerId:
+                            type: integer
+                          referralDirection:
+                            type: string
+                            nullable: true
+                          mainPhone:
+                            type: string
+                            nullable: true
+                          faxNumber:
+                            type: string
+                            nullable: true
+                          generalEmail:
+                            type: string
+                            nullable: true
+                          websiteUrl:
+                            type: string
+                            nullable: true
+                          primaryAddress:
+                            type: string
+                            nullable: true
+                          billingAddressSameAsPrimary:
+                            type: boolean
+                          practiceAreas:
+                            type: array
+                            items:
+                              type: string
+                          firmSize:
+                            type: string
+                            nullable: true
+                          referralAgreementStatus:
+                            type: string
+                            nullable: true
+                          commissionSplit:
+                            type: number
+                            nullable: true
+                          contacts:
+                            type: array
+                            items:
+                              type: object
+                              additionalProperties: true
+                          onboardingDate:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          lastInteractionDate:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          internalNotes:
+                            type: string
+                            nullable: true
+                          active:
+                            type: boolean
+                          createdBy:
+                            type: integer
+                          updatedBy:
+                            type: integer
+                            nullable: true
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+                      organizationDetails:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          organizationName:
+                            type: string
+                          partnerType:
+                            type: string
+                          relationshipStatus:
+                            type: string
+                            nullable: true
+                          relationshipOwnerId:
+                            type: integer
+                          referralDirection:
+                            type: string
+                            nullable: true
+                          active:
+                            type: boolean
+                          onboardingDate:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          lastInteractionDate:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+                      contactInformation:
+                        type: object
+                        properties:
+                          mainPhone:
+                            type: string
+                            nullable: true
+                          faxNumber:
+                            type: string
+                            nullable: true
+                          generalEmail:
+                            type: string
+                            nullable: true
+                          websiteUrl:
+                            type: string
+                            nullable: true
+                          primaryAddress:
+                            type: string
+                            nullable: true
+                          billingAddressSameAsPrimary:
+                            type: boolean
+                      profileAndPractice:
+                        type: object
+                        properties:
+                          practiceAreas:
+                            type: array
+                            items:
+                              type: string
+                          commissionSplit:
+                            type: number
+                            nullable: true
+                          firmSize:
+                            type: string
+                            nullable: true
+                          referralAgreementStatus:
+                            type: string
+                            nullable: true
+                          internalNotes:
+                            type: string
+                            nullable: true
+                      keyContacts:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              nullable: true
+                            firstName:
+                              type: string
+                            lastName:
+                              type: string
+                            role:
+                              type: string
+                            directPhone:
+                              type: string
+                            directEmail:
+                              type: string
+                            isPrimary:
+                              type: boolean
+                      activityAndHistory:
+                        type: object
+                        properties:
+                          activities:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                type:
+                                  type: string
+                                title:
+                                  type: string
+                                description:
+                                  type: string
+                                  nullable: true
+                                metadata:
+                                  type: object
+                                  nullable: true
+                                  additionalProperties: true
+                                userId:
+                                  type: integer
+                                  nullable: true
+                                userName:
+                                  type: string
+                                createdAt:
+                                  type: string
+                                  format: date-time
+                          referrals:
+                            type: object
+                            properties:
+                              summary:
+                                type: object
+                                properties:
+                                  totalReferredLeads:
+                                    type: integer
+                                  totalConvertedCases:
+                                    type: integer
+                                  conversionRate:
+                                    type: number
+                                  activeCases:
+                                    type: integer
+                                  completedCases:
+                                    type: integer
+                              recent:
+                                type: array
+                                items:
+                                  type: object
+                                  properties:
+                                    type:
+                                      type: string
+                                      enum: [lead, case]
+                                    id:
+                                      type: integer
+                                    status:
+                                      type: string
+                                    createdAt:
+                                      type: string
+                                      format: date-time
+                                    caseNumber:
+                                      type: string
+                                      nullable: true
+                                    title:
+                                      type: string
+                                      nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

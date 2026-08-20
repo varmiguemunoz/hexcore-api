@@ -1,0 +1,169 @@
+patch:
+  tags: [Leads]
+  summary: Update lead intake section
+  description: >
+    Updates lead intake and incident fields only. Patient fields are not accepted here.
+    At least one field must be provided. `incidentType` and `legalStatus` are accepted as
+    aliases and normalized internally. `status` is resolved to a statusId via code lookup.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            status:
+              type: string
+              nullable: true
+              enum:
+                [
+                  new_lead,
+                  attemp_contact,
+                  progress_contact,
+                  contacted,
+                  converted,
+                  qualified_ready_convert,
+                  disqualified_no_case,
+                  disqualified_out_of_scope
+                ]
+              description: Resolved to statusId via code lookup.
+            assignedTo:
+              type: integer
+              nullable: true
+              description: "Alias for assignedIntakeCoordinatorId. Must be an active member of the organization."
+            incidentType:
+              type: string
+              nullable: true
+              maxLength: 255
+              description: Alias for caseType — normalized internally.
+            incidentDate:
+              type: string
+              format: date
+              nullable: true
+              description: Alias for dateOfIncident. Must not be a future date.
+            incidentDescription:
+              type: string
+              nullable: true
+              maxLength: 2000
+            legalStatus:
+              type: string
+              nullable: true
+              description: Alias for legalRepresentationStatus — normalized internally.
+            sourceId:
+              type: integer
+              nullable: true
+              description: "FK to ReferralSource table."
+            referralPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner table."
+            referralContactId:
+              type: integer
+              nullable: true
+              description: "Alias for referralPartnerId — normalized internally."
+            attorneyPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner (attorney type)."
+            marketingChannelId:
+              type: integer
+              nullable: true
+              description: "FK to LeadMarketingChannel table."
+            priority:
+              type: string
+              enum: [low, medium, high]
+              nullable: true
+            estimatedValue:
+              type: number
+              minimum: 0
+              nullable: true
+            notes:
+              type: string
+              nullable: true
+              maxLength: 5000
+  responses:
+    200:
+      description: Lead intake updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      leadInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          statusId:
+                            type: integer
+                          statusCode:
+                            type: string
+                            nullable: true
+                          statusName:
+                            type: string
+                            nullable: true
+                          assignedIntakeCoordinatorId:
+                            type: integer
+                            nullable: true
+                          sourceId:
+                            type: integer
+                            nullable: true
+                          marketingChannelId:
+                            type: integer
+                            nullable: true
+                          referralPartnerId:
+                            type: integer
+                            nullable: true
+                          referralPartner:
+                            nullable: true
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              organizationName:
+                                type: string
+                              partnerType:
+                                type: string
+                          attorneyPartnerId:
+                            type: integer
+                            nullable: true
+                      incidentInformation:
+                        type: object
+                        properties:
+                          caseType:
+                            type: string
+                            nullable: true
+                          dateOfIncident:
+                            type: string
+                            format: date
+                            nullable: true
+                          incidentDescription:
+                            type: string
+                            nullable: true
+                          legalRepresentationStatus:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

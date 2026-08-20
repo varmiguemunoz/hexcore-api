@@ -1,0 +1,47 @@
+post:
+  tags: [Roles]
+  summary: Assign role to user
+  description: >
+    Assigns or updates a role for a user within the organization.
+    Requires `update_organization_user_role` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [roleId, userId]
+          properties:
+            roleId:
+              type: integer
+              description: Role ID to assign
+            userId:
+              type: integer
+              description: User ID to assign the role to
+  responses:
+    200:
+      description: Role assigned successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Role assigned to user successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

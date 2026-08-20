@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:3000/api/v1
+@token = your-token-here
+
+
+# ─── CATALOG LOOKUPS (org-scoped) ────────────────────────────────────────────
+
+### GET file categories (org-scoped)
+# Populates file upload category dropdowns in case file management.
+# Required permission: VIEW_CASES
+GET {{baseUrl}}/common/file-categories
+Authorization: Bearer {{token}}
+
+
+# ─── CATALOG LOOKUPS (global) ────────────────────────────────────────────────
+
+### GET lead statuses (global)
+# Populates lead status dropdowns and kanban board columns.
+# Required permission: VIEW_LEADS
+GET {{baseUrl}}/common/lead-statuses
+Authorization: Bearer {{token}}
+
+
+### GET case statuses (global)
+# Populates case status dropdowns and board columns.
+# Required permission: VIEW_CASES
+GET {{baseUrl}}/common/case-statuses
+Authorization: Bearer {{token}}
+
+
+### GET injury types (global)
+# Populates case injury type dropdowns.
+# Required permission: VIEW_CASE_TYPES
+GET {{baseUrl}}/common/injury-types
+Authorization: Bearer {{token}}
+
+
+### GET practice areas (global)
+# Populates partner practice area dropdowns.
+# Required permission: VIEW_PARTNERS
+GET {{baseUrl}}/common/practice-areas
+Authorization: Bearer {{token}}
+
+
+### GET medical practice areas (global)
+# Populates clinic specialty / practice area dropdowns in the clinic wizard.
+# Required permission: VIEW_CLINICS
+GET {{baseUrl}}/common/medical-practice-areas
+Authorization: Bearer {{token}}

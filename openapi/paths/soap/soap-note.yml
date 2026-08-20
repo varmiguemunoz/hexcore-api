@@ -1,0 +1,245 @@
+get:
+  tags: [SOAP Notes]
+  summary: Get SOAP note by ID
+  description: >
+    Returns full SOAP note detail including template fields and version history.
+    Logs a view activity event. Requires `view_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: path
+      name: noteId
+      required: true
+      schema:
+        type: integer
+      description: SOAP Note ID
+  responses:
+    200:
+      description: SOAP note retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      note:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          status:
+                            type: string
+                            enum: [draft, finalized, amended]
+                          version:
+                            type: integer
+                          accidentDate:
+                            type: string
+                            format: date
+                            nullable: true
+                          painScale:
+                            type: integer
+                            nullable: true
+                            minimum: 1
+                            maximum: 10
+                          bodyParts:
+                            type: array
+                            nullable: true
+                            items:
+                              type: string
+                          subjective:
+                            type: object
+                            nullable: true
+                            additionalProperties: true
+                          objective:
+                            type: object
+                            nullable: true
+                            additionalProperties: true
+                          assessment:
+                            type: object
+                            nullable: true
+                            additionalProperties: true
+                          plan:
+                            type: object
+                            nullable: true
+                            additionalProperties: true
+                          signedByUserId:
+                            type: integer
+                            nullable: true
+                          signedAt:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+                          template:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              key:
+                                type: string
+                              name:
+                                type: string
+                              fields:
+                                type: object
+                                additionalProperties: true
+                          versions:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                version:
+                                  type: integer
+                                snapshot:
+                                  type: object
+                                  additionalProperties: true
+                                amendedBy:
+                                  type: integer
+                                reason:
+                                  type: string
+                                  nullable: true
+                                createdAt:
+                                  type: string
+                                  format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+patch:
+  tags: [SOAP Notes]
+  summary: Update SOAP note
+  description: >
+    Partially updates a SOAP note. Only `draft` notes are editable.
+    At least one field must be provided. Requires `manage_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: path
+      name: noteId
+      required: true
+      schema:
+        type: integer
+      description: SOAP Note ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            accidentDate:
+              type: string
+              format: date
+              nullable: true
+            painScale:
+              type: integer
+              minimum: 1
+              maximum: 10
+              nullable: true
+            bodyParts:
+              type: array
+              nullable: true
+              items:
+                type: string
+                enum:
+                  - cervical
+                  - thoracic
+                  - lumbar
+                  - shoulder_left
+                  - shoulder_right
+                  - elbow_left
+                  - elbow_right
+                  - wrist_left
+                  - wrist_right
+                  - hip_left
+                  - hip_right
+                  - knee_left
+                  - knee_right
+                  - ankle_left
+                  - ankle_right
+                  - head
+                  - ribs
+                  - other
+            subjective:
+              type: object
+              nullable: true
+              additionalProperties: true
+            objective:
+              type: object
+              nullable: true
+              additionalProperties: true
+            assessment:
+              type: object
+              nullable: true
+              additionalProperties: true
+            plan:
+              type: object
+              nullable: true
+              additionalProperties: true
+  responses:
+    200:
+      description: SOAP note updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: SOAP note updated successfully
+                  data:
+                    type: object
+                    properties:
+                      note:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          status:
+                            type: string
+                            example: draft
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

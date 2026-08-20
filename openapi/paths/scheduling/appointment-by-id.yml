@@ -1,0 +1,221 @@
+get:
+  tags: [Scheduling]
+  summary: Get appointment by ID
+  description: Returns one appointment with linked patient and provider references.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment ID
+  responses:
+    200:
+      description: Appointment retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      appointment:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          patientId:
+                            type: integer
+                          caseId:
+                            type: integer
+                            nullable: true
+                          leadId:
+                            type: integer
+                            nullable: true
+                          providerId:
+                            type: integer
+                          clinicLocationId:
+                            type: integer
+                            nullable: true
+                          appointmentTypeId:
+                            type: integer
+                          title:
+                            type: string
+                          date:
+                            type: string
+                            format: date
+                          startTime:
+                            type: string
+                          endTime:
+                            type: string
+                          durationMinutes:
+                            type: integer
+                          status:
+                            type: string
+                          notes:
+                            type: string
+                            nullable: true
+                          internalNotes:
+                            type: string
+                            nullable: true
+                          color:
+                            type: string
+                            nullable: true
+                          patient:
+                            type: object
+                            nullable: true
+                          provider:
+                            type: object
+                            nullable: true
+                          clinicLocation:
+                            type: object
+                            nullable: true
+                          appointmentType:
+                            type: object
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+patch:
+  tags: [Scheduling]
+  summary: Update appointment
+  description: >
+    Updates general appointment information.
+    For focused status updates, prefer `PATCH /api/v1/scheduling/{id}/status`.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            patientId:
+              type: integer
+            caseId:
+              type: integer
+              nullable: true
+            leadId:
+              type: integer
+              nullable: true
+            providerId:
+              type: integer
+            clinicLocationId:
+              type: integer
+              nullable: true
+            appointmentType:
+              type: integer
+              description: ID of appointment type from scheduling catalog.
+            title:
+              type: string
+              minLength: 2
+              maxLength: 255
+            date:
+              type: string
+              format: date
+            startTime:
+              type: string
+              example: '09:30'
+            endTime:
+              type: string
+              example: '10:15'
+            durationMinutes:
+              type: integer
+              minimum: 5
+              maximum: 480
+            status:
+              type: string
+              enum: [scheduled, confirmed, completed, cancelled, no_show]
+            notes:
+              type: string
+              maxLength: 2000
+              nullable: true
+            internalNotes:
+              type: string
+              maxLength: 2000
+              nullable: true
+            color:
+              type: string
+              maxLength: 20
+              nullable: true
+  responses:
+    200:
+      description: Appointment updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment updated successfully
+                  data:
+                    type: object
+                    properties:
+                      appointment:
+                        type: object
+    400:
+      description: Validation or appointment time constraints failed
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Scheduling]
+  summary: Cancel appointment
+  description: Soft-cancels an appointment and marks it inactive.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment ID
+  responses:
+    200:
+      description: Appointment cancelled successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment cancelled successfully
+    400:
+      description: Appointment already cancelled
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

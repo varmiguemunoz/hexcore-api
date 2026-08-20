@@ -1,0 +1,53 @@
+patch:
+  tags: [Scheduling]
+  summary: Update appointment status
+  description: Updates only appointment status.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [scheduled, confirmed, completed, cancelled, no_show]
+  responses:
+    200:
+      description: Appointment status updated
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment status updated
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      status:
+                        type: string
+    400:
+      description: Invalid status transition or payload
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

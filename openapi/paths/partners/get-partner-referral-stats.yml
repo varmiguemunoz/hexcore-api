@@ -1,0 +1,71 @@
+get:
+  tags: [Partners]
+  summary: Get partner referral analytics
+  description: >
+    Returns all-time referral summary and recent mixed referral activity for a partner.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  responses:
+    200:
+      description: Partner referral stats fetched successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner referral stats fetched successfully
+                  data:
+                    type: object
+                    properties:
+                      summary:
+                        type: object
+                        properties:
+                          totalReferredLeads:
+                            type: integer
+                          totalConvertedCases:
+                            type: integer
+                          conversionRate:
+                            type: number
+                          activeCases:
+                            type: integer
+                          completedCases:
+                            type: integer
+                      recent:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            type:
+                              type: string
+                              enum: [lead, case]
+                            id:
+                              type: integer
+                            status:
+                              type: string
+                            createdAt:
+                              type: string
+                              format: date-time
+                            caseNumber:
+                              type: string
+                              nullable: true
+                            title:
+                              type: string
+                              nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

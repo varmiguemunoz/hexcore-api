@@ -1,0 +1,194 @@
+post:
+  tags: [Auth]
+  summary: Login
+  description: >
+    Authenticate a user with email and password.
+
+    **Three possible `200` response shapes** depending on the user's MFA state:
+
+    1. **Session issued** — user is authenticated and a full session is returned.
+       Optionally includes `mfaGraceWarning: true` when the user has not yet
+       enrolled in MFA but is still within the grace period.
+
+    2. **MFA challenge required** (`mfaChallengeRequired: true`) — user is
+       already MFA-enrolled. No session is issued. Use the returned `tempToken`
+       with `POST /auth/mfa/challenge/verify` to complete login.
+
+    3. **MFA enrollment required** (`mfaEnrollmentRequired: true`) — user has
+       not enrolled in MFA and the grace period has expired. No session is issued.
+       Use the returned `tempToken` with `GET /auth/mfa/enroll/setup` then
+       `POST /auth/mfa/enroll/verify` to enroll and complete login.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email, password]
+          properties:
+            email:
+              type: string
+              format: email
+              example: "user@example.com"
+            password:
+              type: string
+              minLength: 8
+              example: "MySecurePassword1!"
+  responses:
+    200:
+      description: >
+        Login response — one of three shapes depending on MFA state.
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - title: Session Issued
+                description: >
+                  Full session. User is logged in. If `mfaGraceWarning` is true
+                  the user has not yet enrolled in MFA but is within the grace
+                  period — prompt them to enroll.
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "User logged in successfully."
+                  data:
+                    type: object
+                    required: [token, refreshToken, user, organization, permissions, roleKey, roleLabel]
+                    properties:
+                      token:
+                        type: string
+                        description: JWT session token (24h).
+                      refreshToken:
+                        type: string
+                        description: Cognito refresh token.
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          email:
+                            type: string
+                          phone:
+                            type: string
+                            nullable: true
+                          title:
+                            type: string
+                            nullable: true
+                          avatarS3Key:
+                            type: string
+                            nullable: true
+                          status:
+                            type: string
+                            enum: [pending, active, disabled, locked]
+                          timezone:
+                            type: string
+                          locale:
+                            type: string
+                          mfaEnrolled:
+                            type: boolean
+                          mfaMethod:
+                            type: string
+                            nullable: true
+                            example: "totp"
+                      organization:
+                        type: object
+                        nullable: true
+                        properties:
+                          id:
+                            type: integer
+                          companyName:
+                            type: string
+                          businessType:
+                            type: string
+                          timezone:
+                            type: string
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                        example: ["leads.view", "leads.create", "cases.view"]
+                      roleKey:
+                        type: string
+                        example: "admin"
+                      roleLabel:
+                        type: string
+                        example: "admin"
+                      mfaGraceWarning:
+                        type: boolean
+                        description: >
+                          Present and `true` only when the user has not enrolled
+                          in MFA but is still within the grace period.
+                      mfaDaysRemaining:
+                        type: integer
+                        nullable: true
+                        description: >
+                          Number of days remaining in the MFA grace period.
+                          Only present when `mfaGraceWarning` is `true`.
+                        example: 7
+
+              - title: MFA Challenge Required
+                description: >
+                  User is MFA-enrolled. No session issued. Proceed to
+                  `POST /auth/mfa/challenge/verify` with the `tempToken`.
+                  Token expires in 5 minutes.
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "MFA verification required."
+                  data:
+                    type: object
+                    required: [mfaChallengeRequired, tempToken]
+                    properties:
+                      mfaChallengeRequired:
+                        type: boolean
+                        example: true
+                      tempToken:
+                        type: string
+                        description: Single-use token valid for 5 minutes.
+                        example: "550e8400-e29b-41d4-a716-446655440000"
+
+              - title: MFA Enrollment Required
+                description: >
+                  User has not enrolled in MFA and the grace period has expired.
+                  No session issued. Proceed to `GET /auth/mfa/enroll/setup`
+                  then `POST /auth/mfa/enroll/verify` with the `tempToken`.
+                  Token expires in 15 minutes.
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "MFA enrollment required."
+                  data:
+                    type: object
+                    required: [mfaEnrollmentRequired, tempToken]
+                    properties:
+                      mfaEnrollmentRequired:
+                        type: boolean
+                        example: true
+                      tempToken:
+                        type: string
+                        description: Single-use token valid for 15 minutes.
+                        example: "550e8400-e29b-41d4-a716-446655440001"
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

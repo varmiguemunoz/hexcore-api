@@ -1,0 +1,48 @@
+post:
+  tags: [Users]
+  summary: Select organization
+  description: >
+    Selects an organization for the authenticated user and updates the Redis
+    session with the organization ID, role ID, and resolved permissions.
+    The user must belong to the organization with an accepted invite status.
+    Session is refreshed with a 24-hour expiry.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [organizationId]
+          properties:
+            organizationId:
+              type: integer
+              minimum: 1
+              description: ID of the organization to select
+              example: 1
+  responses:
+    200:
+      description: Organization selected successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Organization selected successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      description: User does not have access to this organization
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/ApiResponse.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

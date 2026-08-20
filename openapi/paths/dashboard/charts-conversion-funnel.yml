@@ -1,0 +1,36 @@
+get:
+  tags: [Dashboard]
+  summary: Get conversion funnel analytics
+  description: >
+    Returns conversion funnel data showing lead-to-case pipeline stages.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: timeframe
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 365
+        default: 30
+      description: Timeframe in days
+  responses:
+    200:
+      description: Conversion funnel data retrieved
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Conversion funnel analytics data
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,68 @@
+post:
+  tags: [Users]
+  summary: Upload user profile image
+  description: >
+    Uploads a profile image for the authenticated user and stores it in S3.
+    Replaces any previous profile image URL associated with the user.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          properties:
+            profileImg:
+              type: string
+              format: binary
+              description: Profile image file.
+  responses:
+    200:
+      description: Profile image uploaded successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              user:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  firstName:
+                    type: string
+                  lastName:
+                    type: string
+                  email:
+                    type: string
+                    format: email
+                  phone:
+                    type: string
+                    nullable: true
+                  role:
+                    type: string
+                  department:
+                    type: string
+                    nullable: true
+                  status:
+                    type: string
+                  verified:
+                    type: boolean
+                  profileImgUrl:
+                    type: string
+                    format: uri
+                    nullable: true
+              imageUrl:
+                type: string
+                format: uri
+    400:
+      description: No file provided or invalid request
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

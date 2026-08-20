@@ -1,0 +1,71 @@
+patch:
+  tags: [Partners]
+  summary: Update partner profile section
+  description: >
+    Updates only profile section fields for a partner.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            practiceAreas:
+              type: array
+              items:
+                type: string
+                maxLength: 100
+            commissionSplit:
+              type: number
+              minimum: 0
+              maximum: 100
+  responses:
+    200:
+      description: Partner profile updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner profile updated successfully
+                  data:
+                    type: object
+                    properties:
+                      profileInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          practiceAreas:
+                            type: array
+                            items:
+                              type: string
+                          commissionSplit:
+                            type: number
+                            nullable: true
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

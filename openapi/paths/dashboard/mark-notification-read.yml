@@ -1,0 +1,33 @@
+patch:
+  tags: [Dashboard]
+  summary: Mark dashboard notification delivery as read
+  description: Sets readAt on the current user's NotificationDelivery for the provided notificationId.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+      description: Notification.id value.
+  responses:
+    200:
+      description: Notification delivery marked as read
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Notification marked as read
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

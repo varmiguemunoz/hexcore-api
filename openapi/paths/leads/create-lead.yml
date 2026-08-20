@@ -1,0 +1,261 @@
+post:
+  tags: [Leads]
+  summary: Create new lead
+  description: >
+    Creates a new lead with auto-contact and patient creation.
+    Creates a patient record if one does not already exist for the given email.
+    Auto-creates a personal contact and logs an activity entry.
+    `dateOfBirth` and `incidentDate` must not be future dates.
+    Use `sourceId` (FK to ReferralSource), `referralPartnerId` and `attorneyPartnerId` (FK to Partner) for referral attribution.
+    `incidentType` and `legalStatus` are accepted as aliases and normalized internally.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            firstName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: John
+            middleName:
+              type: string
+              nullable: true
+              example: A.
+            lastName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: Doe
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              example: john.doe@example.com
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+              example: "+1-555-123-4567"
+            dateOfBirth:
+              type: string
+              format: date
+              example: "1990-05-15"
+              description: Must not be a future date.
+            gender:
+              type: string
+              enum: [male, female, others]
+              nullable: true
+              example: male
+            address:
+              type: string
+              nullable: true
+              example: 123 Main St
+            city:
+              type: string
+              nullable: true
+              example: Miami
+            state:
+              type: string
+              nullable: true
+              example: FL
+            zipCode:
+              type: string
+              nullable: true
+              example: "33101"
+            preferredLanguage:
+              type: string
+              nullable: true
+            preferredContact:
+              type: string
+              nullable: true
+            maritalStatus:
+              type: string
+              nullable: true
+              maxLength: 50
+            last4DigitsOfSSN:
+              type: string
+              nullable: true
+              pattern: '^\d{4}$'
+            emergencyContactName:
+              type: string
+              nullable: true
+            emergencyContactPhone:
+              type: string
+              nullable: true
+            emergencyContactRelation:
+              type: string
+              nullable: true
+            incidentType:
+              type: string
+              nullable: true
+              maxLength: 255
+              description: Alias for caseType — normalized internally.
+              example: Car Accident
+            incidentDate:
+              type: string
+              format: date
+              nullable: true
+              description: Alias for dateOfIncident. Must not be a future date.
+            incidentDescription:
+              type: string
+              nullable: true
+              maxLength: 2000
+            legalStatus:
+              type: string
+              nullable: true
+              description: Alias for legalRepresentationStatus — normalized internally.
+            assignedTo:
+              type: integer
+              nullable: true
+              description: "Alias for assignedIntakeCoordinatorId. User ID to assign the lead to. Must be an active member of the organization."
+            sourceId:
+              type: integer
+              nullable: true
+              description: "FK to ReferralSource table."
+            referralPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner table."
+            attorneyPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner (attorney type)."
+            marketingChannelId:
+              type: integer
+              nullable: true
+              description: "FK to LeadMarketingChannel table."
+            priority:
+              type: string
+              enum: [low, medium, high]
+              default: medium
+              nullable: true
+            estimatedValue:
+              type: number
+              minimum: 0
+              nullable: true
+            notes:
+              type: string
+              nullable: true
+              maxLength: 5000
+        example:
+          firstName: John
+          lastName: Doe
+          email: john.doe@example.com
+          phone: "(302) 327-8057"
+          dateOfBirth: "1990-05-15"
+          gender: male
+          address: "123 Main St"
+          state: FL
+          city: Miami
+          zipCode: "33101"
+          incidentType: personal_injury_mva
+          incidentDate: "2025-04-06"
+          incidentDescription: Rear-end collision at Main St
+          assignedTo: 1
+          legalStatus: has_attorney
+          referralPartnerId: null
+          attorneyPartnerId: null
+          sourceId: null
+          priority: medium
+  responses:
+    201:
+      description: Lead created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      lead:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          patientId:
+                            type: integer
+                          firstName:
+                            type: string
+                          middleName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                          email:
+                            type: string
+                          phone:
+                            type: string
+                          statusId:
+                            type: integer
+                          caseType:
+                            type: string
+                            nullable: true
+                          dateOfIncident:
+                            type: string
+                            format: date
+                            nullable: true
+                          incidentDescription:
+                            type: string
+                            nullable: true
+                          assignedIntakeCoordinatorId:
+                            type: integer
+                            nullable: true
+                          legalRepresentationStatus:
+                            type: string
+                            nullable: true
+                          sourceId:
+                            type: integer
+                            nullable: true
+                          referralPartnerId:
+                            type: integer
+                            nullable: true
+                          attorneyPartnerId:
+                            type: integer
+                            nullable: true
+    400:
+      description: Validation or duplicate lead error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: VALIDATION_ERROR
+              message:
+                type: string
+              errors:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    field:
+                      type: string
+                    message:
+                      type: string
+          examples:
+            invalidAssignedTo:
+              value:
+                success: false
+                code: VALIDATION_ERROR
+                message: 'Validation failed: assignedTo is invalid for this organization'
+                errors:
+                  - field: assignedTo
+                    message: is invalid for this organization
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

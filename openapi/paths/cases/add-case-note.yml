@@ -1,0 +1,58 @@
+post:
+  tags: [Cases]
+  summary: Add case note
+  description: >
+    Adds a note or timeline entry to a case.
+    Supports types: note, status_change, payment, appointment, call, email, meeting, other.
+    Also updates `cases.notes` with the latest note description for hierarchy/status visibility.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [description]
+          properties:
+            title:
+              type: string
+              maxLength: 255
+            description:
+              type: string
+              minLength: 5
+              maxLength: 2000
+              example: Patient completed initial treatment evaluation
+            type:
+              type: string
+              enum: [note, status_change, payment, appointment, call, email, meeting, other]
+              default: note
+  responses:
+    201:
+      description: Case note added successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Note added successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

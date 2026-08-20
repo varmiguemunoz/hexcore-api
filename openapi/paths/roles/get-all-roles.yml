@@ -1,0 +1,85 @@
+get:
+  tags: [Roles]
+  summary: Get all roles
+  description: Returns roles for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Roles retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Roles retrieved successfully
+                  data:
+                    type: object
+                    properties:
+                      roles:
+                        type: array
+                        items:
+                          type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Roles]
+  summary: Create role
+  description: Creates a new role in the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [name]
+          properties:
+            name:
+              type: string
+              maxLength: 100
+            description:
+              type: string
+              maxLength: 500
+              nullable: true
+            isDefault:
+              type: integer
+              enum: [0, 1]
+            isPortalAdmin:
+              type: integer
+              enum: [0, 1]
+  responses:
+    201:
+      description: Role created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Role created successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

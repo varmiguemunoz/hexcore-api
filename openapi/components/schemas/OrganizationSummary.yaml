@@ -1,0 +1,15 @@
+type: object
+nullable: true
+properties:
+  id:
+    type: integer
+    example: 1
+  companyName:
+    type: string
+    example: "Acme Legal Group"
+  businessType:
+    type: string
+    example: "law_firm"
+  timezone:
+    type: string
+    example: "America/Chicago"

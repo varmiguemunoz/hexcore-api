@@ -1,0 +1,282 @@
+patch:
+  tags: [Cases]
+  summary: Update existing case
+  description: >
+    Updates an existing case. Only provided fields are updated.
+    Triggers a notification for non-admin users.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [dateOfBirth, incidentType]
+          properties:
+            # Patient info
+            firstName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            middleName:
+              type: string
+            lastName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            email:
+              type: string
+              format: email
+              maxLength: 255
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+            dateOfBirth:
+              type: string
+              format: date
+            gender:
+              type: string
+              enum: [male, female, others]
+            preferredLanguage:
+              type: string
+            preferredContact:
+              type: string
+            # Address
+            address:
+              type: string
+              maxLength: 500
+            city:
+              type: string
+              maxLength: 100
+            state:
+              type: string
+              maxLength: 50
+            zipCode:
+              type: string
+              maxLength: 20
+            # Case info
+            title:
+              type: string
+              minLength: 5
+              maxLength: 255
+            description:
+              type: string
+              maxLength: 2000
+            incidentDate:
+              type: string
+              format: date
+            incidentType:
+              type: string
+              maxLength: 100
+            status:
+              type: string
+              enum:
+                - new_case
+                - intake_in_progress
+                - to_be_scheduled
+                - active_in_treatment
+                - treatment_completed
+                - awaiting_settlement_payment
+                - paid_in_full
+                - review_request
+                - closed_archived
+                - intake
+                - treatment
+                - legal
+                - completed
+                - archived
+            priority:
+              type: string
+              enum: [low, medium, high]
+            # Treatment
+            treatmentType:
+              type: string
+            treatmentProvider:
+              type: string
+            treatmentStartDate:
+              type: string
+              format: date
+              nullable: true
+            firstMedicalVisit:
+              type: string
+              nullable: true
+              description: Optional. First medical visit date. Accepts YYYY-MM-DD, empty string, or null.
+              example: '2026-04-02'
+            totalNumberOfVisits:
+              type: string
+              nullable: true
+              description: Optional. Total number of visits. Accepts string, empty string, or null.
+              example: '2'
+            lastMedicalVisit:
+              type: string
+              nullable: true
+              description: Optional. Last medical visit date. Accepts YYYY-MM-DD, empty string, or null.
+              example: '2026-04-02'
+            estimatedDuration:
+              type: string
+              maxLength: 100
+            currentPhase:
+              type: string
+              maxLength: 100
+            nextAppointment:
+              type: string
+              format: date
+              nullable: true
+            treatmentNotes:
+              type: string
+              maxLength: 2000
+            practiceAreas:
+              type: array
+              items:
+                type: string
+            treatmentProviders:
+              type: array
+              items:
+                type: object
+            # Legal
+            attorneyFirm:
+              type: string
+              maxLength: 255
+            attorneyContact:
+              type: string
+              maxLength: 255
+            caseType:
+              type: string
+              maxLength: 100
+            referralAttribution:
+              type: string
+            referralStatus:
+              type: string
+            referralAgreement:
+              type: string
+            leadSource:
+              type: string
+            referralSource:
+              type: string
+            originalLeadId:
+              type: integer
+            # Financial
+            totalBilled:
+              type: number
+              nullable: true
+            amountAgreed:
+              type: number
+              nullable: true
+            amountPaid:
+              type: number
+              nullable: true
+            outstandingBalance:
+              type: number
+              nullable: true
+            lienType:
+              type: string
+            lienStatus:
+              type: string
+            expectedSettlement:
+              type: number
+            settlementDate:
+              type: string
+              format: date
+            legalNotes:
+              type: string
+              maxLength: 2000
+            paymentStatus:
+              type: string
+              enum: [pending, partial, paid, overdue]
+            expectedPayment:
+              type: number
+            paymentReceived:
+              type: number
+            paymentDate:
+              type: string
+              format: date
+              nullable: true
+            paymentNotes:
+              type: string
+              maxLength: 1000
+            # Emergency contact
+            emergencyContactName:
+              type: string
+            emergencyContactPhone:
+              type: string
+            emergencyContactRelation:
+              type: string
+            # Assignment
+            assignedTo:
+              type: integer
+              nullable: true
+            # Patient
+            patientName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            patientEmail:
+              type: string
+              format: email
+              maxLength: 255
+            patientPhone:
+              type: string
+              minLength: 10
+              maxLength: 20
+            patientDOB:
+              type: string
+              format: date
+            notes:
+              type: string
+              maxLength: 2000
+            attachments:
+              type: array
+              items:
+                type: string
+            majorOrMinorInjury:
+              type: string
+              description: Indicates whether the injury is major or minor
+              enum:
+                - major
+                - minor
+                - unknown
+              default: unknown
+              nullable: true
+            typeOfInjury:
+              type: array
+              description: List of injury types
+              items:
+                type: string
+                minLength: 1
+              default: []
+              nullable: true
+            referalCompanyId:
+              type: integer
+              example: 1
+              nullable: true
+  responses:
+    200:
+      description: Case updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,72 @@
+@baseUrl = http://localhost:5003/api/v1
+@pauboxWebhookSecret = your-webhook-secret-here
+@sourceTrackingId = f3b1c2e4-1234-4abc-9def-0123456789ab
+
+
+# ─── PAUBOX WEBHOOK ───────────────────────────────────────────────────────────
+# Called by Paubox, not by frontend clients. Auth is the secret in the path
+# (validated against AWS Secrets Manager), not a bearer token.
+
+### POST delivered event
+POST {{baseUrl}}/email-audit/webhooks/paubox/{{pauboxWebhookSecret}}
+Content-Type: application/json
+
+{
+  "event_name": "api_mail_log_delivered",
+  "payload": {
+    "source_tracking_id": "{{sourceTrackingId}}",
+    "time": "2026-06-29T10:15:00Z"
+  }
+}
+
+
+### POST temporary failure (soft bounce) event
+POST {{baseUrl}}/email-audit/webhooks/paubox/{{pauboxWebhookSecret}}
+Content-Type: application/json
+
+{
+  "event_name": "api_mail_log_temporary_failure",
+  "payload": {
+    "source_tracking_id": "{{sourceTrackingId}}",
+    "time": "2026-06-29T10:15:00Z"
+  }
+}
+
+
+### POST permanent failure (hard bounce) event
+POST {{baseUrl}}/email-audit/webhooks/paubox/{{pauboxWebhookSecret}}
+Content-Type: application/json
+
+{
+  "event_name": "api_mail_log_permanent_failure",
+  "payload": {
+    "source_tracking_id": "{{sourceTrackingId}}",
+    "time": "2026-06-29T10:15:00Z"
+  }
+}
+
+
+### POST opened event
+POST {{baseUrl}}/email-audit/webhooks/paubox/{{pauboxWebhookSecret}}
+Content-Type: application/json
+
+{
+  "event_name": "api_mail_log_opened",
+  "payload": {
+    "source_tracking_id": "{{sourceTrackingId}}",
+    "time": "2026-06-29T10:20:00Z"
+  }
+}
+
+
+### POST wrong secret -> 401 Unauthorized
+POST {{baseUrl}}/email-audit/webhooks/paubox/wrong-secret
+Content-Type: application/json
+
+{
+  "event_name": "api_mail_log_delivered",
+  "payload": {
+    "source_tracking_id": "{{sourceTrackingId}}",
+    "time": "2026-06-29T10:15:00Z"
+  }
+}

@@ -1,0 +1,59 @@
+get:
+  tags: [Leads]
+  summary: Search existing contacts
+  description: >
+    Searches existing contacts in the organization for duplicate detection
+    during lead creation. Filters by email, phone, and/or contact type.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: email
+      schema:
+        type: string
+        format: email
+      description: Email to search for
+    - in: query
+      name: phone
+      schema:
+        type: string
+      description: Phone number to search for
+    - in: query
+      name: type
+      schema:
+        type: string
+      description: Contact type filter
+  responses:
+    200:
+      description: Contacts found
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        type:
+                          type: string
+                        firstName:
+                          type: string
+                        lastName:
+                          type: string
+                        companyName:
+                          type: string
+                        email:
+                          type: string
+                        phone:
+                          type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

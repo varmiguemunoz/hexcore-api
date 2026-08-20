@@ -1,0 +1,50 @@
+patch:
+  tags: [Communications]
+  summary: Update conversation status
+  description: >
+    Transitions a conversation between status values. Valid transitions:
+    `open` → `closed` or `archived`; `closed` → `open`; `archived` → `open`.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Conversation ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [open, closed, archived]
+              example: closed
+  responses:
+    '200':
+      description: Conversation status updated
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    $ref: '../../components/schemas/CommConversation.yaml'
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

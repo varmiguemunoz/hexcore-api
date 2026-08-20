@@ -1,0 +1,296 @@
+patch:
+  tags: [Leads]
+  summary: Update lead
+  description: >
+    Updates an existing lead and related patient fields in a single request.
+    Patient fields and lead fields are merged — patient data is routed to the Patient record,
+    lead data to the Lead record. `dateOfBirth` and `incidentDate` must not be future dates.
+    `incidentType` and `legalStatus` are accepted as aliases and normalized internally.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            firstName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              nullable: true
+            middleName:
+              type: string
+              nullable: true
+            lastName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              nullable: true
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+              nullable: true
+            dateOfBirth:
+              type: string
+              format: date
+              nullable: true
+              description: Must not be a future date.
+            gender:
+              type: string
+              enum: [male, female, others]
+              nullable: true
+            address:
+              type: string
+              nullable: true
+            city:
+              type: string
+              nullable: true
+            state:
+              type: string
+              nullable: true
+            zipCode:
+              type: string
+              nullable: true
+            preferredLanguage:
+              type: string
+              nullable: true
+            preferredContact:
+              type: string
+              nullable: true
+            maritalStatus:
+              type: string
+              nullable: true
+              maxLength: 50
+            last4DigitsOfSSN:
+              type: string
+              pattern: '^\d{4}$'
+              nullable: true
+            emergencyContactName:
+              type: string
+              nullable: true
+            emergencyContactPhone:
+              type: string
+              nullable: true
+            emergencyContactRelation:
+              type: string
+              nullable: true
+            incidentType:
+              type: string
+              nullable: true
+              maxLength: 255
+              description: Alias for caseType — normalized internally.
+            incidentDate:
+              type: string
+              format: date
+              nullable: true
+              description: Alias for dateOfIncident. Must not be a future date.
+            incidentDescription:
+              type: string
+              nullable: true
+              maxLength: 2000
+            legalStatus:
+              type: string
+              nullable: true
+              description: Alias for legalRepresentationStatus — normalized internally.
+            assignedTo:
+              type: integer
+              nullable: true
+              description: "Alias for assignedIntakeCoordinatorId. Must be an active member of the organization."
+            sourceId:
+              type: integer
+              nullable: true
+              description: "FK to ReferralSource table."
+            referralPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner table."
+            attorneyPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner (attorney type)."
+            marketingChannelId:
+              type: integer
+              nullable: true
+              description: "FK to LeadMarketingChannel table."
+            priority:
+              type: string
+              enum: [low, medium, high]
+              nullable: true
+            estimatedValue:
+              type: number
+              minimum: 0
+              nullable: true
+            notes:
+              type: string
+              nullable: true
+              maxLength: 5000
+        example:
+          firstName: John
+          lastName: Doe
+          email: john.doe@example.com
+          phone: "(302) 327-8057"
+          incidentType: personal_injury_mva
+          incidentDate: "2025-04-06"
+          incidentDescription: Updated incident details
+          assignedTo: 1
+          legalStatus: has_attorney
+          referralPartnerId: null
+          sourceId: null
+          priority: high
+  responses:
+    200:
+      description: Lead updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lead updated successfully
+                  data:
+                    type: object
+                    properties:
+                      lead:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          patientId:
+                            type: integer
+                            nullable: true
+                          firstName:
+                            type: string
+                            nullable: true
+                          middleName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          phone:
+                            type: string
+                            nullable: true
+                          gender:
+                            type: string
+                            nullable: true
+                          maritalStatus:
+                            type: string
+                            nullable: true
+                          last4DigitsOfSSN:
+                            type: string
+                            nullable: true
+                          address:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                            nullable: true
+                          state:
+                            type: string
+                            nullable: true
+                          zipCode:
+                            type: string
+                            nullable: true
+                          emergencyContactName:
+                            type: string
+                            nullable: true
+                          emergencyContactPhone:
+                            type: string
+                            nullable: true
+                          emergencyContactRelation:
+                            type: string
+                            nullable: true
+                          statusId:
+                            type: integer
+                          caseType:
+                            type: string
+                            nullable: true
+                          dateOfIncident:
+                            type: string
+                            format: date
+                            nullable: true
+                          incidentDescription:
+                            type: string
+                            nullable: true
+                          assignedIntakeCoordinatorId:
+                            type: integer
+                            nullable: true
+                          legalRepresentationStatus:
+                            type: string
+                            nullable: true
+                          sourceId:
+                            type: integer
+                            nullable: true
+                          referralPartnerId:
+                            type: integer
+                            nullable: true
+                          attorneyPartnerId:
+                            type: integer
+                            nullable: true
+                          updatedAt:
+                            type: string
+                            format: date-time
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Leads]
+  summary: Delete lead (soft delete)
+  description: Soft-deletes a lead by setting deletedAt timestamp.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID
+  responses:
+    200:
+      description: Lead deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lead deleted successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

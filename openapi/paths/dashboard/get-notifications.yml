@@ -1,0 +1,73 @@
+get:
+  tags: [Dashboard]
+  summary: Get dashboard notification deliveries
+  description: Returns NotificationDelivery rows for the current user, including the related Notification.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    - in: query
+      name: unreadOnly
+      schema:
+        type: boolean
+      description: Filters deliveries where readAt is null.
+  responses:
+    200:
+      description: Dashboard notification deliveries retrieved
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          description: NotificationDelivery.id serialized from BigInt.
+                        organizationId:
+                          type: integer
+                        notificationId:
+                          type: string
+                        userId:
+                          type: integer
+                        channel:
+                          type: string
+                        deliveryStatus:
+                          type: string
+                        retryCount:
+                          type: integer
+                        readAt:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        clickedAt:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        dismissedAt:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                        notification:
+                          type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

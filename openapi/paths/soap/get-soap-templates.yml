@@ -1,0 +1,42 @@
+get:
+  tags: [SOAP Notes]
+  summary: Get SOAP templates
+  description: Returns all available SOAP note templates. Requires `view_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Templates retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        key:
+                          type: string
+                          enum: [initial_visit, follow_up, discharge]
+                          example: initial_visit
+                        name:
+                          type: string
+                          example: Initial Visit
+                        fields:
+                          type: object
+                          description: Template field definitions (dynamic structure per template)
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

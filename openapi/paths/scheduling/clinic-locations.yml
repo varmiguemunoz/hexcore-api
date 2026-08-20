@@ -1,0 +1,253 @@
+get:
+  tags: [Scheduling]
+  summary: Get clinic locations
+  description: Returns available clinic locations.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Clinic locations retrieved successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: "Clinic locations retrieved successfully"
+              data:
+                type: object
+                properties:
+                  clinicLocations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          maxLength: 255
+                        address:
+                          type: string
+                          maxLength: 255
+                        phone:
+                          type: string
+                          maxLength: 50
+                          nullable: true
+                        email:
+                          type: string
+                          format: email
+                          maxLength: 255
+                          nullable: true
+                        active:
+                          type: boolean
+                        businessHours:
+                          type: object
+                          properties:
+                            monday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            tuesday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            wednesday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            thursday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            friday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            saturday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            sunday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Scheduling]
+  summary: Create clinic location
+  description: Create a new clinic location with optional business hours.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - name
+            - address
+          properties:
+            name:
+              type: string
+              maxLength: 255
+              example: "Downtown Clinic"
+            address:
+              type: string
+              maxLength: 255
+              example: "123 Main Street"
+            phone:
+              type: string
+              maxLength: 50
+              nullable: true
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            active:
+              type: boolean
+              default: true
+            businessHours:
+              type: object
+              properties:
+                monday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                tuesday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                wednesday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                thursday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                friday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                saturday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                sunday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+        example:
+          name: "Downtown Clinic"
+          address: "123 Main Street"
+          phone: "+91-9876543210"
+          email: "clinic@example.com"
+          active: true
+          businessHours:
+            monday:
+              - from: "09:00 AM"
+                to: "05:00 PM"
+                isOpen: true
+            tuesday: []
+            wednesday: []
+            thursday: []
+            friday: []
+            saturday: []
+            sunday: []
+  responses:
+    201:
+      description: Clinic location created successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: "Clinic location created successfully"
+              data:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  phone:
+                    type: string
+                    nullable: true
+                  email:
+                    type: string
+                    nullable: true
+                  active:
+                    type: boolean
+                  businessHours:
+                    type: object
+                    properties:
+                      monday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      tuesday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      wednesday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      thursday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      friday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      saturday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      sunday:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+    400:
+      description: Validation error
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

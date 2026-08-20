@@ -1,0 +1,113 @@
+get:
+  tags: [Settings]
+  summary: Get organization settings
+  description: Returns organization settings for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Organization settings retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      companyName:
+                        type: string
+                      legalName:
+                        type: string
+                      email:
+                        type: string
+                      phone:
+                        type: string
+                      website:
+                        type: string
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      state:
+                        type: string
+                      zipCode:
+                        type: string
+                      taxId:
+                        type: string
+                      businessType:
+                        type: string
+                      timezone:
+                        type: string
+                      currency:
+                        type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+patch:
+  tags: [Settings]
+  summary: Update organization settings
+  description: Updates mutable organization settings fields.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            companyName:
+              type: string
+            legalName:
+              type: string
+            email:
+              type: string
+              format: email
+            phone:
+              type: string
+            website:
+              type: string
+            address:
+              type: string
+            city:
+              type: string
+            state:
+              type: string
+            zipCode:
+              type: string
+            taxId:
+              type: string
+            businessType:
+              type: string
+            timezone:
+              type: string
+            currency:
+              type: string
+  responses:
+    200:
+      description: Organization settings updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Organization settings updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

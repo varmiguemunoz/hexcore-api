@@ -1,0 +1,14 @@
+description: Authentication required or token invalid
+content:
+  application/json:
+    schema:
+      allOf:
+        - $ref: '../schemas/ApiResponse.yaml'
+        - type: object
+          properties:
+            success:
+              example: false
+            status:
+              example: 401
+            message:
+              example: Login required

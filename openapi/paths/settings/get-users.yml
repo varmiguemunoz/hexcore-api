@@ -1,0 +1,143 @@
+get:
+  tags: [Settings]
+  summary: Get users list
+  description: Returns paginated users for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+    - in: query
+      name: search
+      schema:
+        type: string
+    - in: query
+      name: role
+      schema:
+        type: string
+      description: Legacy role filter (temporary compatibility)
+    - in: query
+      name: roleKey
+      schema:
+        type: string
+        enum: [owner, manager, member, viewer]
+      description: Canonical role key filter
+    - in: query
+      name: status
+      schema:
+        type: string
+    - in: query
+      name: department
+      schema:
+        type: string
+  responses:
+    200:
+      description: Users retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      users:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            roleKey:
+                              type: string
+                              enum: [owner, manager, member, viewer]
+                              nullable: true
+                            roleLabel:
+                              type: string
+                              nullable: true
+                            role:
+                              type: string
+                              description: Legacy role value (temporary compatibility).
+                      pagination:
+                        type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Settings]
+  summary: Create user
+  description: Creates a new user in the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [firstName, lastName, email, department]
+          anyOf:
+            - required: [roleKey]
+            - required: [role]
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+              format: email
+            roleKey:
+              type: string
+              enum: [owner, manager, member, viewer]
+              description: Canonical role key.
+            role:
+              type: string
+              description: Legacy role value accepted temporarily for compatibility.
+            status:
+              type: string
+              enum: [active, inactive, suspended, pending]
+            phone:
+              type: string
+              nullable: true
+            department:
+              type: string
+            sendInvite:
+              type: boolean
+              default: true
+  responses:
+    201:
+      description: User created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: User created successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

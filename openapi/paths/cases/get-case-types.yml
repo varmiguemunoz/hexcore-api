@@ -1,0 +1,27 @@
+get:
+  tags: [Cases]
+  summary: Get case types
+  description: >
+    Returns the list of available case types for dropdowns.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Case types retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

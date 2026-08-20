@@ -1,0 +1,87 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 1
+  organizationId:
+    type: integer
+    example: 42
+  contactId:
+    type: integer
+    example: 7
+  channel:
+    type: string
+    enum: [sms, email]
+    example: sms
+  status:
+    type: string
+    enum: [open, closed, archived]
+    example: open
+  assignedToId:
+    type: integer
+    nullable: true
+    example: 3
+  lastMessageAt:
+    type: string
+    format: date-time
+    nullable: true
+  lastMessagePreview:
+    type: string
+    nullable: true
+    maxLength: 255
+    example: "Hi, I'd like to schedule a visit."
+  unreadCount:
+    type: integer
+    example: 2
+  tags:
+    type: array
+    items:
+      type: string
+    example: ["follow-up", "urgent"]
+  contact:
+    nullable: true
+    type: object
+    properties:
+      id:
+        type: integer
+      firstName:
+        type: string
+        nullable: true
+      lastName:
+        type: string
+        nullable: true
+      email:
+        type: string
+        nullable: true
+      phone:
+        type: string
+        nullable: true
+      type:
+        type: string
+        nullable: true
+      tags:
+        nullable: true
+      dndSms:
+        type: boolean
+      dndEmail:
+        type: boolean
+      dndCalls:
+        type: boolean
+      dndAi:
+        type: boolean
+  assignedTo:
+    nullable: true
+    type: object
+    properties:
+      id:
+        type: integer
+      firstName:
+        type: string
+      lastName:
+        type: string
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time

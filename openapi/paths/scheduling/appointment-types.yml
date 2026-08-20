@@ -1,0 +1,183 @@
+get:
+  tags: [Scheduling]
+  summary: Get appointment types
+  description: Returns available appointment types.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Appointment types retrieved successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: "Appointment types retrieved successfully"
+              data:
+                type: object
+                properties:
+                  appointmentTypes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          example: "General Consultation"
+                        code:
+                          type: string
+                          minLength: 2
+                          maxLength: 20
+                          example: "GEN_CONSULT"
+                        duration:
+                          type: string
+                          pattern: '^\d+\s?(mins?|hours?)$'
+                          example: "45 mins"
+                        price:
+                          type: number
+                          format: float
+                          minimum: 0
+                          nullable: true
+                          example: 500
+                        color:
+                          type: string
+                          pattern: '^#([0-9A-Fa-f]{6})$'
+                          example: "#4ECDC4"
+                        description:
+                          type: string
+                          example: "Basic consultation"
+                        requiresReferral:
+                          type: boolean
+                          example: false
+                        active:
+                          type: boolean
+                          example: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Scheduling]
+  summary: Create appointment type
+  description: Create a new appointment type.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - code
+          properties:
+            name:
+              type: string
+              example: "General Consultation"
+            code:
+              type: string
+              minLength: 2
+              maxLength: 20
+              example: "GEN_CONSULT"
+            duration:
+              type: string
+              pattern: '^\d+\s?(mins?|hours?)$'
+              default: "45 mins"
+              example: "30 mins"
+            price:
+              type: number
+              format: float
+              minimum: 0
+              nullable: true
+              example: 500
+            color:
+              type: string
+              pattern: '^#([0-9A-Fa-f]{6})$'
+              default: "#4ECDC4"
+              example: "#FF5733"
+            description:
+              type: string
+              example: "Basic consultation"
+            requiresReferral:
+              type: boolean
+              default: false
+            active:
+              type: boolean
+              default: true
+        example:
+          name: "General Consultation"
+          code: "GEN_CONSULT"
+          duration: "45 mins"
+          price: 500
+          color: "#4ECDC4"
+          description: "Basic consultation"
+          requiresReferral: false
+          active: true
+  responses:
+    '201':
+      description: Appointment type created successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: "Appointment type created successfully"
+              data:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  name:
+                    type: string
+                  code:
+                    type: string
+                  duration:
+                    type: string
+                  price:
+                    type: number
+                    nullable: true
+                  color:
+                    type: string
+                  description:
+                    type: string
+                  requiresReferral:
+                    type: boolean
+                  active:
+                    type: boolean
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+    400:
+      description: Validation error
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

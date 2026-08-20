@@ -1,0 +1,63 @@
+get:
+  tags: [Companies]
+  summary: Search companies
+  description: >
+    Searches companies for auto-suggest functionality.
+    Requires a search query and supports filtering by company type.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: query
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 100
+      description: Search query string
+    - in: query
+      name: type
+      schema:
+        type: string
+        enum: [Law Firm, Medical Clinic, Doctor, Attorney, Insurance, Other, all]
+      description: Filter by company type
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 10
+      description: Maximum results to return
+  responses:
+    200:
+      description: Search results returned
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        companyName:
+                          type: string
+                        companyType:
+                          type: string
+                        phone:
+                          type: string
+                        email:
+                          type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

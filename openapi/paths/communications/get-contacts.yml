@@ -1,0 +1,143 @@
+get:
+  tags: [Communications]
+  summary: List communication contacts
+  description: >
+    Returns a paginated list of active communication contacts for the organization.
+    Supports text search across firstName, lastName, email, phone, and companyName.
+    Optionally filter by contact type.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - in: query
+      name: search
+      schema:
+        type: string
+        maxLength: 100
+      description: Full-text search across name, email, phone, and company.
+    - in: query
+      name: type
+      schema:
+        type: string
+        enum: [individual, business, personal, clinic, partner]
+      description: Filter by contact type.
+  responses:
+    '200':
+      description: Contacts retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/CommContact.yaml'
+                      total:
+                        type: integer
+                        example: 14
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 20
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Communications]
+  summary: Create communication contact
+  description: >
+    Creates a new communication contact for the organization.
+    `email` is required. `firstName` must be at least 2 characters.
+    `type` defaults to `individual` when not provided.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [firstName, email]
+          properties:
+            firstName:
+              type: string
+              minLength: 2
+              maxLength: 100
+              example: "Maria"
+            lastName:
+              type: string
+              maxLength: 100
+              example: "Lopez"
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              example: "maria.lopez@example.com"
+            phone:
+              type: string
+              pattern: '^[\d\s\-\(\)\+\.]+$'
+              minLength: 10
+              maxLength: 20
+              example: "+17735550142"
+            type:
+              type: string
+              enum: [individual, business, personal, clinic, partner]
+              default: individual
+              example: individual
+            companyName:
+              type: string
+              maxLength: 255
+              example: null
+            notes:
+              type: string
+              maxLength: 2000
+              example: null
+            tags:
+              description: Optional tags (object or array).
+  responses:
+    '201':
+      description: Contact created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    $ref: '../../components/schemas/CommContact.yaml'
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

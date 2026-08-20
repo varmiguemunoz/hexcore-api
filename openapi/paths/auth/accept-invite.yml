@@ -1,0 +1,74 @@
+get:
+  tags: [Auth]
+  summary: Accept invitation (GET)
+  description: >
+    Validates invitation token via query params and redirects to the frontend.
+    Same behavior as GET /verify-invite-token.
+  parameters:
+    - in: query
+      name: token
+      required: true
+      schema:
+        type: string
+      description: Invitation token
+    - in: query
+      name: email
+      required: true
+      schema:
+        type: string
+      description: Invited user email
+  responses:
+    302:
+      description: Redirects to frontend at /auth/accept-invite
+
+post:
+  tags: [Auth]
+  summary: Accept invitation (POST)
+  description: >
+    Accepts an invitation, verifies the Cognito code, sets the user password,
+    marks them as verified/active, and updates the organization membership to accepted.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [token, email, password, confirmPassword, code]
+          properties:
+            token:
+              type: string
+              example: inv_abc123def456
+            email:
+              type: string
+              format: email
+              example: jane@company.com
+            password:
+              type: string
+              minLength: 8
+              example: SecurePass123!
+            confirmPassword:
+              type: string
+              example: SecurePass123!
+            code:
+              type: string
+              description: Cognito verification code
+              example: "123456"
+  responses:
+    200:
+      description: Account activated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Account activated successfully. You can now log in.
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

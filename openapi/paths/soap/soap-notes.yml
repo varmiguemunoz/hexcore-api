@@ -1,0 +1,224 @@
+get:
+  tags: [SOAP Notes]
+  summary: List SOAP notes for a case
+  description: Returns paginated SOAP notes for a given case. Requires `view_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+        maximum: 100
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum: [draft, finalized, amended]
+    - in: query
+      name: patientId
+      schema:
+        type: integer
+    - in: query
+      name: fromDate
+      schema:
+        type: string
+        format: date
+    - in: query
+      name: toDate
+      schema:
+        type: string
+        format: date
+  responses:
+    200:
+      description: SOAP notes retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      count:
+                        type: integer
+                        example: 5
+                      rows:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            status:
+                              type: string
+                              enum: [draft, finalized, amended]
+                            version:
+                              type: integer
+                            accidentDate:
+                              type: string
+                              format: date
+                              nullable: true
+                            painScale:
+                              type: integer
+                              nullable: true
+                              minimum: 1
+                              maximum: 10
+                            createdAt:
+                              type: string
+                              format: date-time
+                            template:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                key:
+                                  type: string
+                                name:
+                                  type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [SOAP Notes]
+  summary: Create SOAP note
+  description: >
+    Creates a new SOAP note in `draft` status for a case.
+    `accidentDate` defaults to the case's `incidentDate` if omitted.
+    Requires `manage_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [templateKey]
+          properties:
+            templateKey:
+              type: string
+              enum: [initial_visit, follow_up, discharge]
+              example: initial_visit
+            accidentDate:
+              type: string
+              format: date
+              nullable: true
+            painScale:
+              type: integer
+              minimum: 1
+              maximum: 10
+              nullable: true
+            bodyParts:
+              type: array
+              nullable: true
+              items:
+                type: string
+                enum:
+                  - cervical
+                  - thoracic
+                  - lumbar
+                  - shoulder_left
+                  - shoulder_right
+                  - elbow_left
+                  - elbow_right
+                  - wrist_left
+                  - wrist_right
+                  - hip_left
+                  - hip_right
+                  - knee_left
+                  - knee_right
+                  - ankle_left
+                  - ankle_right
+                  - head
+                  - ribs
+                  - other
+            subjective:
+              type: object
+              nullable: true
+              additionalProperties: true
+              description: Free-form SOAP subjective section data
+            objective:
+              type: object
+              nullable: true
+              additionalProperties: true
+              description: Free-form SOAP objective section data
+            assessment:
+              type: object
+              nullable: true
+              additionalProperties: true
+              description: Free-form SOAP assessment section data
+            plan:
+              type: object
+              nullable: true
+              additionalProperties: true
+              description: Free-form SOAP plan section data
+  responses:
+    201:
+      description: SOAP note created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: SOAP note created successfully
+                  data:
+                    type: object
+                    properties:
+                      note:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          status:
+                            type: string
+                            example: draft
+                          version:
+                            type: integer
+                            example: 1
+                          createdAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

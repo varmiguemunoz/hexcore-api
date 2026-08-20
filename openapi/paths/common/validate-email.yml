@@ -1,0 +1,45 @@
+post:
+  tags: [Common]
+  summary: Validate email
+  description: >
+    Validates email format and checks availability within the organization.
+    Optionally excludes a specific user ID from the uniqueness check.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email]
+          properties:
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              example: user@example.com
+            excludeUserId:
+              type: integer
+              description: User ID to exclude from uniqueness check (for updates)
+  responses:
+    200:
+      description: Email validation result
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Validation result
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

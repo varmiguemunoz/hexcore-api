@@ -1,0 +1,85 @@
+post:
+  tags: [Contacts]
+  summary: Add contact interaction
+  description: Creates an Activity row for a contact entity.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Contact ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [action, description]
+          properties:
+            action:
+              type: string
+              enum: [call, email, meeting, note, referral, follow_up, other]
+            description:
+              type: string
+              maxLength: 500
+            occurredAt:
+              type: string
+              format: date-time
+            metadata:
+              type: object
+  responses:
+    201:
+      description: Interaction added successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      interaction:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          entityType:
+                            type: string
+                          entityId:
+                            type: integer
+                          action:
+                            type: string
+                          userId:
+                            type: integer
+                            nullable: true
+                          description:
+                            type: string
+                            nullable: true
+                          changes:
+                            type: object
+                            nullable: true
+                          metadata:
+                            type: object
+                            nullable: true
+                          occurredAt:
+                            type: string
+                            format: date-time
+                          createdAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

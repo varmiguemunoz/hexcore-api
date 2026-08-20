@@ -1,0 +1,168 @@
+patch:
+  tags: [Cases]
+  summary: Update case details section
+  description: >
+    Updates Case Information + Referral & Assignment fields for a case details tab.
+    Only provided fields are updated.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            title:
+              type: string
+              minLength: 5
+              maxLength: 255
+            description:
+              type: string
+              maxLength: 2000
+              nullable: true
+            incidentType:
+              type: string
+              maxLength: 100
+              nullable: true
+            incidentDate:
+              type: string
+              format: date
+              nullable: true
+            priority:
+              type: string
+              enum: [low, medium, high]
+              nullable: true
+            majorOrMinorInjury:
+              type: string
+              enum: [unknown, major, minor]
+              nullable: true
+            typeOfInjury:
+              type: array
+              nullable: true
+              items:
+                type: string
+                minLength: 1
+            firstMedicalVisit:
+              type: string
+              format: date
+              nullable: true
+            totalNumberOfVisits:
+              nullable: true
+              oneOf:
+                - type: string
+                - type: number
+            lastMedicalVisit:
+              type: string
+              format: date
+              nullable: true
+            leadSource:
+              type: string
+              nullable: true
+            referralSource:
+              type: string
+              nullable: true
+            referralStatus:
+              type: string
+              nullable: true
+            referralAgreement:
+              type: string
+              nullable: true
+            assignedTo:
+              type: integer
+              nullable: true
+            referralContactId:
+              type: integer
+              nullable: true
+  responses:
+    200:
+      description: Case details updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case details updated successfully
+                  data:
+                    type: object
+                    properties:
+                      detailsInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          title:
+                            type: string
+                            nullable: true
+                          description:
+                            type: string
+                            nullable: true
+                          incidentType:
+                            type: string
+                            nullable: true
+                          incidentDate:
+                            type: string
+                            format: date
+                            nullable: true
+                          priority:
+                            type: string
+                            nullable: true
+                          majorOrMinorInjury:
+                            type: string
+                            nullable: true
+                          typeOfInjury:
+                            type: array
+                            items:
+                              type: string
+                          firstMedicalVisit:
+                            type: string
+                            format: date
+                            nullable: true
+                          totalNumberOfVisits:
+                            nullable: true
+                            oneOf:
+                              - type: string
+                              - type: number
+                          lastMedicalVisit:
+                            type: string
+                            format: date
+                            nullable: true
+                          leadSource:
+                            type: string
+                            nullable: true
+                          referralSource:
+                            type: string
+                            nullable: true
+                          referralStatus:
+                            type: string
+                            nullable: true
+                          referralAgreement:
+                            type: string
+                            nullable: true
+                          assignedTo:
+                            type: integer
+                            nullable: true
+                          referralContactId:
+                            type: integer
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

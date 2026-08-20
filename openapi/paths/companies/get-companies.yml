@@ -1,0 +1,101 @@
+get:
+  tags: [Companies]
+  summary: Get companies list
+  description: >
+    Returns a paginated list of companies for the authenticated user's organization.
+    Supports filtering by type, status, and free-text search.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+      description: Page number
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+      description: Items per page
+    - in: query
+      name: search
+      schema:
+        type: string
+      description: Search by company name, email, etc.
+    - in: query
+      name: type
+      schema:
+        type: string
+      description: Filter by company type
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum: [active, inactive, pending, suspended]
+      description: Filter by partnership status
+    - in: query
+      name: sortBy
+      schema:
+        type: string
+        default: createdAt
+      description: Field to sort by
+    - in: query
+      name: sortOrder
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+      description: Sort direction
+  responses:
+    200:
+      description: Companies retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      companies:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            companyName:
+                              type: string
+                            companyType:
+                              type: string
+                            phone:
+                              type: string
+                            email:
+                              type: string
+                            partnershipStatus:
+                              type: string
+                            accountOwner:
+                              type: integer
+                            createdAt:
+                              type: string
+                              format: date-time
+                      pagination:
+                        type: object
+                        properties:
+                          currentPage:
+                            type: integer
+                          totalPages:
+                            type: integer
+                          totalItems:
+                            type: integer
+                          itemsPerPage:
+                            type: integer
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

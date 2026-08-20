@@ -1,0 +1,58 @@
+get:
+  tags: [Auth]
+  summary: Verify token
+  description: >
+    Verifies the current JWT token is valid and returns user data
+    along with organization information.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Token is valid
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      valid:
+                        type: boolean
+                        example: true
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          email:
+                            type: string
+                          role:
+                            type: string
+                          department:
+                            type: string
+                          status:
+                            type: string
+                          organization:
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              companyName:
+                                type: string
+                              businessType:
+                                type: string
+                              timezone:
+                                type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

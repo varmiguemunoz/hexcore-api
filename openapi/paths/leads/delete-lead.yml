@@ -1,0 +1,35 @@
+delete:
+  tags: [Leads]
+  summary: Delete lead (soft delete)
+  description: >
+    Soft-deletes a lead by setting active to false.
+    Requires the lead to belong to the user's organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID
+  responses:
+    200:
+      description: Lead deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lead deleted successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,80 @@
+post:
+  tags: [Auth]
+  summary: Refresh session
+  description: >
+    Refreshes the current session using a valid refresh token and returns a new
+    access token with organization context and permissions.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [refreshToken, userId, organizationId]
+          properties:
+            refreshToken:
+              type: string
+              description: Cognito refresh token
+              example: eyJjdHkiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.refresh-token
+            userId:
+              type: integer
+              minimum: 1
+              example: 10
+            organizationId:
+              type: integer
+              minimum: 1
+              example: 2
+  responses:
+    200:
+      description: Session refreshed successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Session refreshed successfully
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      refreshToken:
+                        type: string
+                      user:
+                        type: object
+                        description: User payload returned by refresh flow (currently empty object).
+                        example: {}
+                      organization:
+                        type: object
+                        nullable: true
+                        properties:
+                          id:
+                            type: integer
+                          companyName:
+                            type: string
+                          businessType:
+                            type: string
+                          timezone:
+                            type: string
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                      roleKey:
+                        type: string
+                        nullable: true
+                        example: admin
+                      roleLabel:
+                        type: string
+                        nullable: true
+                        example: Admin
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

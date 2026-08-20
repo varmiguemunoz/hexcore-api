@@ -1,0 +1,83 @@
+patch:
+  tags: [Cases]
+  summary: Update a pending lien negotiation
+  description: >
+    Updates fields on a `pending` lien negotiation (offers/counter-offers).
+    Approved or rejected entries cannot be modified. Requires `update_case_financial` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: path
+      name: negotiationId
+      required: true
+      schema:
+        type: integer
+      description: Lien Negotiation ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            originalAmount:
+              type: number
+            proposedAmount:
+              type: number
+              nullable: true
+            notes:
+              type: string
+              maxLength: 2000
+              nullable: true
+  responses:
+    200:
+      description: Lien negotiation updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lien negotiation updated successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      status:
+                        type: string
+                        example: pending
+                      originalAmount:
+                        type: number
+                      proposedAmount:
+                        type: number
+                        nullable: true
+                      notes:
+                        type: string
+                        nullable: true
+                      updatedAt:
+                        type: string
+                        format: date-time
+    400:
+      description: Negotiation is not in pending status or amounts are invalid
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

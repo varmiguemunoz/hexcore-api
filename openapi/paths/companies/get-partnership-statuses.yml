@@ -1,0 +1,28 @@
+get:
+  tags: [Companies]
+  summary: Get partnership statuses
+  description: >
+    Returns the list of available partnership statuses for filtering and dropdowns.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Partnership statuses retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+                    example: ["active", "inactive", "pending", "suspended"]
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

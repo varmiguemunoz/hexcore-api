@@ -1,0 +1,124 @@
+get:
+  tags: [Contacts]
+  summary: Get attorney contacts
+  description: Returns active business Contact rows where companyType is Attorney or Law Firm.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 100
+    - in: query
+      name: search
+      schema:
+        type: string
+    - in: query
+      name: sortBy
+      schema:
+        type: string
+        default: contactPersonName
+    - in: query
+      name: sortOrder
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: asc
+  responses:
+    200:
+      description: Attorneys retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        organizationId:
+                          type: integer
+                        type:
+                          type: string
+                        firstName:
+                          type: string
+                          nullable: true
+                        lastName:
+                          type: string
+                          nullable: true
+                        dateOfBirth:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        companyName:
+                          type: string
+                          nullable: true
+                        companyType:
+                          type: string
+                          nullable: true
+                        contactPersonName:
+                          type: string
+                          nullable: true
+                        contactPersonTitle:
+                          type: string
+                          nullable: true
+                        email:
+                          type: string
+                        phone:
+                          type: string
+                          nullable: true
+                        address:
+                          type: string
+                          nullable: true
+                        city:
+                          type: string
+                          nullable: true
+                        state:
+                          type: string
+                          nullable: true
+                        zipCode:
+                          type: string
+                          nullable: true
+                        website:
+                          type: string
+                          nullable: true
+                        specialties:
+                          type: string
+                          nullable: true
+                        practiceAreas:
+                          type: string
+                          nullable: true
+                        createdFrom:
+                          type: string
+                        sourceId:
+                          type: integer
+                          nullable: true
+                        lastActivity:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        notes:
+                          type: string
+                          nullable: true
+                        tags:
+                          type: object
+                          nullable: true
+                        active:
+                          type: boolean
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

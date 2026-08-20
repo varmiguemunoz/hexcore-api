@@ -1,0 +1,5 @@
+title = "hexcore Gitleaks Config"
+
+[allowlist]
+  description = "Allowlist for historical false positives - avatarS3Key field name in user entities (commit 5acfe21d)"
+  commits = ["5acfe21d995e0598da8fda802d7904f1aa67fadc"]

@@ -1,0 +1,44 @@
+get:
+  tags: [Communications]
+  summary: Get communication contact by ID
+  description: >
+    Returns a single active communication contact with the last 10 conversations
+    nested under `commConversations`.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Contact ID
+  responses:
+    '200':
+      description: Contact retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '../../components/schemas/CommContact.yaml'
+                      - type: object
+                        properties:
+                          commConversations:
+                            type: array
+                            description: Last 10 conversations ordered by lastMessageAt desc.
+                            items:
+                              $ref: '../../components/schemas/CommConversation.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

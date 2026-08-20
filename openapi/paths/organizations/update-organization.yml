@@ -1,0 +1,46 @@
+patch:
+  tags: [Organizations]
+  summary: Update organization
+  description: >
+    Updates the current organization's name and/or description.
+    Requires the `update_organization` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            name:
+              type: string
+              maxLength: 500
+              example: Acme Law Firm LLC
+            description:
+              type: string
+              maxLength: 1000
+              example: Updated description for the organization
+  responses:
+    200:
+      description: Organization updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Organization updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

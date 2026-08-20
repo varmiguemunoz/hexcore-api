@@ -1,0 +1,94 @@
+post:
+  tags: [Communications]
+  summary: Send a message
+  description: >
+    Sends an SMS or email message in a conversation. Either `body` or `attachments`
+    must be provided (or both). Attachments must be pre-uploaded via
+    `POST /communications/attachments/upload` — pass the returned URLs here.
+    Returns the created message record.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Conversation ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [channel]
+          properties:
+            body:
+              type: string
+              maxLength: 1600
+              description: >
+                Message text. Required when no attachments are provided.
+                For SMS, keep under 160 characters to avoid multi-part messages.
+              example: "Your case has been updated. Please call us at your earliest convenience."
+            channel:
+              type: string
+              enum: [sms, email]
+              example: sms
+            attachments:
+              type: array
+              maxItems: 10
+              items:
+                type: object
+                required: [url, filename, contentType]
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: URL returned by `POST /communications/attachments/upload`.
+                    example: "https://cdn.hexcore.ai/attachments/file.pdf"
+                  filename:
+                    type: string
+                    maxLength: 255
+                    example: "medical-report.pdf"
+                  contentType:
+                    type: string
+                    maxLength: 100
+                    example: "application/pdf"
+        examples:
+          smsText:
+            summary: SMS with text only
+            value:
+              channel: sms
+              body: "Hi Maria, your appointment is confirmed for Monday at 10am."
+          smsWithAttachment:
+            summary: SMS with media attachment
+            value:
+              channel: sms
+              body: "Please review the attached form."
+              attachments:
+                - url: "https://cdn.hexcore.ai/attachments/form.pdf"
+                  filename: "intake-form.pdf"
+                  contentType: "application/pdf"
+  responses:
+    '201':
+      description: Message sent successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    $ref: '../../components/schemas/CommMessage.yaml'
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

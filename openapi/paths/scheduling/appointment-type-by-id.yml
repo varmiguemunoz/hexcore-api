@@ -1,0 +1,112 @@
+patch:
+  tags: [Scheduling]
+  summary: Update appointment type
+  description: Partially updates an appointment type in the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment type ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            name:
+              type: string
+              nullable: true
+            code:
+              type: string
+              minLength: 2
+              maxLength: 20
+            duration:
+              type: string
+            price:
+              type: number
+              nullable: true
+            color:
+              type: string
+              pattern: '^#([0-9A-Fa-f]{6})$'
+            description:
+              type: string
+              nullable: true
+            requiresReferral:
+              type: boolean
+  responses:
+    200:
+      description: Appointment type updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment type updated successfully
+                  data:
+                    type: object
+                    properties:
+                      appointmentType:
+                        type: object
+    400:
+      description: Validation failed
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    409:
+      description: Appointment type code conflict
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Scheduling]
+  summary: Delete appointment type
+  description: Soft deletes an appointment type by setting active=false.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment type ID
+  responses:
+    200:
+      description: Appointment type deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment type deleted successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      active:
+                        type: boolean
+                        example: false
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

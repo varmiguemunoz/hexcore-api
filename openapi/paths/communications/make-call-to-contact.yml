@@ -1,0 +1,46 @@
+post:
+  tags: [Communications]
+  summary: Initiate call to contact
+  description: >
+    Initiates an outbound voice call to a communication contact. The call is
+    placed through Twilio using the organization's registered phone number.
+    Returns a message record with `channel: call` that tracks the call status.
+    The contact must belong to the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [contactId]
+          properties:
+            contactId:
+              type: integer
+              description: ID of the CommContact to call.
+              example: 7
+  responses:
+    '201':
+      description: Call initiated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    $ref: '../../components/schemas/CommMessage.yaml'
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

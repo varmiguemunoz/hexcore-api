@@ -1,0 +1,88 @@
+get:
+  tags: [Dashboard]
+  summary: Get upcoming tasks
+  description: Returns Task rows assigned to the current user with dueDate in the next seven days.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+  responses:
+    200:
+      description: Upcoming tasks retrieved
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        organizationId:
+                          type: integer
+                        title:
+                          type: string
+                        description:
+                          type: string
+                          nullable: true
+                        assignedToId:
+                          type: integer
+                        status:
+                          type: string
+                        priority:
+                          type: string
+                          nullable: true
+                        dueDate:
+                          type: string
+                          format: date
+                          nullable: true
+                        completedAt:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        completedBy:
+                          type: integer
+                          nullable: true
+                        caseId:
+                          type: integer
+                          nullable: true
+                        patientId:
+                          type: integer
+                          nullable: true
+                        leadId:
+                          type: integer
+                          nullable: true
+                        createdBy:
+                          type: integer
+                          nullable: true
+                        deletedAt:
+                          type: string
+                          format: date-time
+                          nullable: true
+                        deletedBy:
+                          type: integer
+                          nullable: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

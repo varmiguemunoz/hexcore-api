@@ -1,0 +1,124 @@
+patch:
+  tags: [Partners]
+  summary: Update partner organization section
+  description: >
+    Updates legal/business fields for a partner organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            organizationName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            partnerType:
+              type: string
+              minLength: 2
+              maxLength: 255
+            mainPhone:
+              type: string
+              minLength: 2
+              maxLength: 50
+            faxNumber:
+              type: string
+              maxLength: 50
+              nullable: true
+            generalEmail:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            websiteUrl:
+              type: string
+              maxLength: 255
+              nullable: true
+            primaryAddress:
+              type: string
+              maxLength: 2000
+              nullable: true
+            billingAddressSameAsPrimary:
+              type: boolean
+            practiceAreas:
+              type: array
+              items:
+                type: string
+                maxLength: 100
+            firmSize:
+              type: string
+              maxLength: 50
+              nullable: true
+  responses:
+    200:
+      description: Partner organization updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner organization updated successfully
+                  data:
+                    type: object
+                    properties:
+                      partner:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationName:
+                            type: string
+                          partnerType:
+                            type: string
+                          mainPhone:
+                            type: string
+                            nullable: true
+                          faxNumber:
+                            type: string
+                            nullable: true
+                          generalEmail:
+                            type: string
+                            nullable: true
+                          websiteUrl:
+                            type: string
+                            nullable: true
+                          primaryAddress:
+                            type: string
+                            nullable: true
+                          billingAddressSameAsPrimary:
+                            type: boolean
+                            nullable: true
+                          practiceAreas:
+                            type: array
+                            items:
+                              type: string
+                          firmSize:
+                            type: string
+                            nullable: true
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,28 @@
+get:
+  tags: [Contacts]
+  summary: Get company types for business contacts
+  description: >
+    Returns the list of available company types used for business contacts.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Company types retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+                    example: ["Law Firm", "Medical Clinic", "Doctor", "Attorney", "Insurance", "Business", "Other"]
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

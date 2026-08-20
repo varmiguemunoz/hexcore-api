@@ -1,0 +1,207 @@
+get:
+  tags: [Leads]
+  summary: Get lead by ID (full hierarchy)
+  description: >
+    Returns the full lead hierarchy for the authenticated organization including
+    lead information, incident details, patient details, and organization information.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID
+  responses:
+    200:
+      description: Lead retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      leadInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          assignedIntakeCoordinatorId:
+                            type: integer
+                            nullable: true
+                          assignedToName:
+                            type: string
+                            nullable: true
+                          statusId:
+                            type: integer
+                          statusCode:
+                            type: string
+                            nullable: true
+                          statusName:
+                            type: string
+                            nullable: true
+                          statusColor:
+                            type: string
+                            nullable: true
+                          sourceId:
+                            type: integer
+                            nullable: true
+                          marketingChannelId:
+                            type: integer
+                            nullable: true
+                          referralPartnerId:
+                            type: integer
+                            nullable: true
+                          referralPartner:
+                            nullable: true
+                            type: object
+                            properties:
+                              id:
+                                type: integer
+                              organizationName:
+                                type: string
+                              partnerType:
+                                type: string
+                              mainPhone:
+                                type: string
+                                nullable: true
+                              generalEmail:
+                                type: string
+                                nullable: true
+                          attorneyPartnerId:
+                            type: integer
+                            nullable: true
+                          legalRepresentationStatus:
+                            type: string
+                            nullable: true
+                      incidentInformation:
+                        type: object
+                        properties:
+                          caseType:
+                            type: string
+                            nullable: true
+                          dateOfIncident:
+                            type: string
+                            format: date
+                            nullable: true
+                          incidentDescription:
+                            type: string
+                            nullable: true
+                      patientDetails:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            nullable: true
+                          firstName:
+                            type: string
+                            nullable: true
+                          middleName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          phone:
+                            type: string
+                            nullable: true
+                          dateOfBirth:
+                            type: string
+                            format: date
+                            nullable: true
+                          gender:
+                            type: string
+                            nullable: true
+                          maritalStatus:
+                            type: string
+                            nullable: true
+                          last4DigitsOfSSN:
+                            type: string
+                            nullable: true
+                          address:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                            nullable: true
+                          state:
+                            type: string
+                            nullable: true
+                          zipCode:
+                            type: string
+                            nullable: true
+                          preferredLanguage:
+                            type: string
+                            nullable: true
+                          preferredContact:
+                            type: string
+                            nullable: true
+                          emergencyContactName:
+                            type: string
+                            nullable: true
+                          emergencyContactPhone:
+                            type: string
+                            nullable: true
+                          emergencyContactRelation:
+                            type: string
+                            nullable: true
+                      organizationInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            nullable: true
+                          companyName:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          phone:
+                            type: string
+                            nullable: true
+                          address:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                            nullable: true
+                          state:
+                            type: string
+                            nullable: true
+                          zipCode:
+                            type: string
+                            nullable: true
+                          taxId:
+                            type: string
+                            nullable: true
+                          website:
+                            type: string
+                            nullable: true
+                          legalName:
+                            type: string
+                            nullable: true
+                          currency:
+                            type: string
+                            nullable: true
+                          timezone:
+                            type: string
+                            nullable: true
+                          businessType:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

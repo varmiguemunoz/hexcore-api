@@ -1,0 +1,40 @@
+post:
+  tags: [Auth]
+  summary: Resend verification code
+  description: >
+    Resends the Cognito verification code for an unverified user.
+    Only works if the user exists and is not yet verified.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email]
+          properties:
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              example: user@example.com
+  responses:
+    200:
+      description: Verification code resent successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Verification code resent successfully
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

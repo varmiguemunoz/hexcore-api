@@ -1,0 +1,166 @@
+patch:
+  tags: [Cases]
+  summary: Update case patient section
+  description: >
+    Updates only patient fields in a case.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            firstName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            middleName:
+              type: string
+              nullable: true
+            lastName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            email:
+              type: string
+              format: email
+              maxLength: 255
+            phone:
+              type: string
+              minLength: 8
+              maxLength: 20
+            dateOfBirth:
+              type: string
+              format: date
+              nullable: true
+            gender:
+              type: string
+              enum: [male, female, others]
+            address:
+              type: string
+              maxLength: 500
+            city:
+              type: string
+              maxLength: 100
+            state:
+              type: string
+              maxLength: 50
+            zipCode:
+              type: string
+              maxLength: 20
+            preferredLanguage:
+              type: string
+              maxLength: 100
+            preferredContact:
+              type: string
+              maxLength: 100
+            maritalStatus:
+              type: string
+              maxLength: 50
+            last4DigitsOfSSN:
+              type: string
+              pattern: '^\d{4}$'
+              nullable: true
+            emergencyContactName:
+              type: string
+              maxLength: 255
+            emergencyContactPhone:
+              type: string
+              minLength: 8
+              maxLength: 20
+            emergencyContactRelation:
+              type: string
+              maxLength: 100
+  responses:
+    200:
+      description: Case patient updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      patientInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                            nullable: true
+                          firstName:
+                            type: string
+                            nullable: true
+                          middleName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          phone:
+                            type: string
+                            nullable: true
+                          dateOfBirth:
+                            type: string
+                            format: date
+                            nullable: true
+                          address:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                            nullable: true
+                          state:
+                            type: string
+                            nullable: true
+                          zipCode:
+                            type: string
+                            nullable: true
+                          gender:
+                            type: string
+                            nullable: true
+                          maritalStatus:
+                            type: string
+                            nullable: true
+                          last4DigitsOfSSN:
+                            type: string
+                            nullable: true
+                          preferredLanguage:
+                            type: string
+                            nullable: true
+                          preferredContact:
+                            type: string
+                            nullable: true
+                          emergencyContactName:
+                            type: string
+                            nullable: true
+                          emergencyContactPhone:
+                            type: string
+                            nullable: true
+                          emergencyContactRelation:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

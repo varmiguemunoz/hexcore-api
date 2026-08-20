@@ -1,0 +1,75 @@
+post:
+  tags: [SOAP Notes]
+  summary: Amend SOAP note
+  description: >
+    Reopens a `finalized` SOAP note for editing. Saves a version snapshot of the current state,
+    increments the version number, clears the signature, and resets status to `draft`.
+    A `reason` is required. Requires `manage_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: path
+      name: noteId
+      required: true
+      schema:
+        type: integer
+      description: SOAP Note ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [reason]
+          properties:
+            reason:
+              type: string
+              maxLength: 1000
+              example: Correcting diagnosis code per physician review
+  responses:
+    200:
+      description: SOAP note amended successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: SOAP note amended successfully
+                  data:
+                    type: object
+                    properties:
+                      note:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          status:
+                            type: string
+                            example: draft
+                          version:
+                            type: integer
+                            example: 3
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

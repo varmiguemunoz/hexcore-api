@@ -1,0 +1,102 @@
+post:
+  tags: [Common]
+  summary: Import clinics from CSV
+  description: >
+    Imports clinics in bulk from a CSV file.
+    Processing is atomic per file: if one row fails, the whole import is rolled back.
+    
+    **Required Permissions:** User must have at least ONE of these permissions: `create_clinic` OR `update_clinic`.
+    This endpoint uses OR logic.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [file]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: CSV file with clinics data
+  responses:
+    200:
+      description: Clinics imported successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: Clinic CSV imported successfully
+              data:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  summary:
+                    type: object
+                    properties:
+                      totalRows:
+                        type: integer
+                        example: 20
+                      created:
+                        type: integer
+                        example: 11
+                      updated:
+                        type: integer
+                        example: 9
+                      failed:
+                        type: integer
+                        example: 0
+    400:
+      description: Import validation failed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              message:
+                type: string
+                example: Clinic CSV import failed
+              data:
+                type: object
+                properties:
+                  summary:
+                    type: object
+                  errors:
+                    type: array
+                    items:
+                      type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: FORBIDDEN
+              message:
+                type: string
+                example: You don't have permission to perform this action
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

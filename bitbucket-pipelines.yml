@@ -1,0 +1,200 @@
+image: atlassian/default-image:5
+
+options:
+  docker: true
+  max-time: 30
+
+definitions:
+  caches:
+    docker-layer: /var/lib/docker
+
+  steps:
+    - step: &git-secrets-scan
+        name: Git Secrets Scan
+        clone:
+          depth: 1
+        script:
+          - echo "Git Secrets Scan" > .step_name
+          - pipe: atlassian/git-secrets-scan:3.1.0
+        after-script:
+          - bash collect_step.sh "Git Secrets Scan" || true
+          - |
+            if [ "$BITBUCKET_EXIT_CODE" -ne 0 ]; then
+              bash notify_final.sh || true
+            fi
+        artifacts:
+          - pipeline_results.txt
+
+    - step: &git-secrets-scan-non-blocking
+        name: Git Secrets Scan (Non-Blocking)
+        clone:
+          depth: 1
+        script:
+          - set +e
+          - pipe: atlassian/git-secrets-scan:3.1.0
+            variables:
+              FAIL_ON_SECRETS: 'false'
+          - set -e
+        after-script:
+          - bash collect_step.sh "Git Secrets Scan (Non-Blocking)" || true
+        artifacts:
+          - pipeline_results.txt
+    - step: &initialize-variables
+        name: Initialize Variables
+        script:
+          - echo "Initialize Variables" > .step_name
+          - export SANITIZED_BRANCH=$(echo "${BITBUCKET_BRANCH}" | tr '/' '-')
+          - export TAG="${SANITIZED_BRANCH}-${BITBUCKET_COMMIT}"
+          - export IMAGE_URI="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_DEFAULT_REGION}.amazonaws.com/${ECR_REPOSITORY_NAME}:${TAG}"
+          - echo "SANITIZED_BRANCH=$SANITIZED_BRANCH" > image.env
+          - echo "TAG=$TAG" >> image.env
+          - echo "IMAGE_URI=$IMAGE_URI" >> image.env
+          - cat image.env
+        after-script:
+          - bash collect_step.sh "Initialize Variables" || true
+          - |
+            if [ "$BITBUCKET_EXIT_CODE" -ne 0 ]; then
+              bash notify_final.sh || true
+            fi
+        artifacts:
+          - image.env
+          - pipeline_results.txt
+
+    - step: &build-and-publish
+        name: Build and Push to ECR
+        image: atlassian/default-image:5
+        oidc: true
+        services:
+          - docker
+        caches:
+          - docker-layer
+        script:
+          - echo "Build and Push to ECR" > .step_name
+          - source image.env
+          - export DOCKER_BUILDKIT=0
+          - docker build -t ${ECR_REPOSITORY_NAME}:${TAG} .
+          - pipe: atlassian/aws-ecr-push-image:2.6.0
+            variables:
+              AWS_OIDC_ROLE_ARN: $AWS_OIDC_ROLE_ARN
+              AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+              IMAGE_NAME: $ECR_REPOSITORY_NAME
+              TAGS: '${TAG}'
+        after-script:
+          - bash collect_step.sh "Build and Push to ECR" || true
+          - |
+            if [ "$BITBUCKET_EXIT_CODE" -ne 0 ]; then
+              bash notify_final.sh || true
+            fi
+        artifacts:
+          - image.env
+          - pipeline_results.txt
+
+    - step: &deploy-to-ecs
+        name: Deploy to ECS
+        image: amazon/aws-cli:latest
+        oidc: true
+        script:
+          - echo "Deploy to ECS" > .step_name
+          - echo "BITBUCKET_DEPLOYMENT_ENVIRONMENT=${BITBUCKET_DEPLOYMENT_ENVIRONMENT:-}" > deployment.env
+          - source image.env
+          - yum install -y gettext
+          - export IMAGE_URI="$IMAGE_URI"
+          - envsubst < aws/hexcore-task-def.json > task-def.rendered.json
+          - echo "==== FINAL TASK DEF ===="
+          - cat task-def.rendered.json
+          - pipe: atlassian/aws-ecs-deploy:1.15.0
+            variables:
+              AWS_OIDC_ROLE_ARN: $AWS_OIDC_ROLE_ARN
+              AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+              CLUSTER_NAME: $ECS_CLUSTER_NAME
+              SERVICE_NAME: $ECS_SERVICE_NAME
+              TASK_DEFINITION: 'task-def.rendered.json'
+              WAIT: 'true'
+        after-script:
+          - bash collect_step.sh "Deploy to ECS" || true
+          - |
+            if [ "$BITBUCKET_EXIT_CODE" -ne 0 ]; then
+              bash notify_final.sh || true
+            fi
+        artifacts:
+          - deployment.env
+          - pipeline_results.txt
+
+    - step: &build-only
+        name: Build Only
+        image: atlassian/default-image:5
+        services:
+          - docker
+        caches:
+          - docker-layer
+        script:
+          - echo "Build Only" > .step_name
+          - source image.env
+          - export DOCKER_BUILDKIT=0
+          - docker build -t ${ECR_REPOSITORY_NAME}:${TAG} .
+        after-script:
+          - bash collect_step.sh "Build Only" || true
+          - |
+            if [ "$BITBUCKET_EXIT_CODE" -ne 0 ]; then
+              bash notify_final.sh || true
+            fi
+        artifacts:
+          - pipeline_results.txt
+
+    - step: &final-notification
+        name: Send Final Notification
+        script:
+          - bash notify_final.sh
+        artifacts:
+          - pipeline_results.txt
+
+pipelines:
+  default:
+    - parallel:
+        - step: *git-secrets-scan
+        - step: *initialize-variables
+    - step: *build-only
+    - step: *final-notification
+
+  branches:
+    develop:
+      - stage:
+          name: Scan Codebase
+          steps:
+            - step: *git-secrets-scan
+      - stage:
+          name: Build & Deploy to Dev
+          deployment: Dev
+          steps:
+            - step: *initialize-variables
+            - step: *build-and-publish
+            - step: *deploy-to-ecs
+      - step: *final-notification
+
+    main:
+      - stage:
+          name: Scan Codebase
+          steps:
+            - step: *git-secrets-scan
+      - stage:
+          name: Build & Deploy to Staging
+          deployment: Staging
+          steps:
+            - step: *initialize-variables
+            - step: *build-and-publish
+            - step: *deploy-to-ecs
+      - step: *final-notification
+
+    custom:
+      - stage:
+          name: Scan Codebase
+          steps:
+            - step: *git-secrets-scan
+      - stage:
+          name: Build & Deploy to Production
+          deployment: Production
+          steps:
+            - step: *initialize-variables
+            - step: *build-and-publish
+            - step: *deploy-to-ecs
+      - step: *final-notification

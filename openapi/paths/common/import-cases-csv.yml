@@ -1,0 +1,102 @@
+post:
+  tags: [Common]
+  summary: Import cases from CSV
+  description: >
+    Imports cases in bulk from a CSV file.
+    Processing is atomic per file: if one row fails, the whole import is rolled back.
+    
+    **Required Permissions:** User must have at least ONE of these permissions: `create_case` OR `update_case`.
+    This endpoint uses OR logic.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required: [file]
+          properties:
+            file:
+              type: string
+              format: binary
+              description: CSV file with cases data
+  responses:
+    200:
+      description: Cases imported successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: Case CSV imported successfully
+              data:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  summary:
+                    type: object
+                    properties:
+                      totalRows:
+                        type: integer
+                        example: 20
+                      created:
+                        type: integer
+                        example: 10
+                      updated:
+                        type: integer
+                        example: 10
+                      failed:
+                        type: integer
+                        example: 0
+    400:
+      description: Import validation failed
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              message:
+                type: string
+                example: Case CSV import failed
+              data:
+                type: object
+                properties:
+                  summary:
+                    type: object
+                  errors:
+                    type: array
+                    items:
+                      type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: FORBIDDEN
+              message:
+                type: string
+                example: You don't have permission to perform this action
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

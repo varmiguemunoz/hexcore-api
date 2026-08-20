@@ -1,0 +1,145 @@
+get:
+  tags: [Common]
+  summary: Global search
+  description: >
+    Global search endpoint used by the navbar.
+    Supports two modes:
+    - `include=summary`: returns lightweight mixed results for autocomplete.
+    - `include=full`: returns full related data for a specific record.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: include
+      required: false
+      schema:
+        type: string
+        enum: [summary, full]
+        default: summary
+      description: Search mode.
+    - in: query
+      name: query
+      required: false
+      schema:
+        type: string
+        minLength: 2
+        maxLength: 100
+      description: Required when `include=summary`.
+    - in: query
+      name: types
+      required: false
+      schema:
+        type: string
+        example: leads,cases,partners
+      description: >
+        Optional CSV list for `summary` mode. Allowed values:
+        `leads,cases,partners,clinics,locations`.
+    - in: query
+      name: limit
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      description: Max mixed results in `summary` mode.
+    - in: query
+      name: recordType
+      required: false
+      schema:
+        type: string
+        enum: [lead, case, partner, clinic, location]
+      description: Required when `include=full`.
+    - in: query
+      name: recordId
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+      description: Required when `include=full`.
+  responses:
+    200:
+      description: Search response
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    oneOf:
+                      - type: object
+                        required: [mode, items, counts, total]
+                        properties:
+                          mode:
+                            type: string
+                            enum: [summary]
+                            example: summary
+                          items:
+                            type: array
+                            items:
+                              type: object
+                              required: [id, type, title, subtitle, url, matchedFields]
+                              properties:
+                                id:
+                                  type: integer
+                                type:
+                                  type: string
+                                  enum: [lead, case, partner, clinic, location]
+                                title:
+                                  type: string
+                                subtitle:
+                                  type: string
+                                url:
+                                  type: string
+                                matchedFields:
+                                  type: array
+                                  items:
+                                    type: string
+                                preview:
+                                  type: object
+                                  nullable: true
+                                  additionalProperties: true
+                          counts:
+                            type: object
+                            properties:
+                              leads:
+                                type: integer
+                              cases:
+                                type: integer
+                              partners:
+                                type: integer
+                              clinics:
+                                type: integer
+                              locations:
+                                type: integer
+                          total:
+                            type: integer
+                      - type: object
+                        required: [mode, recordType, recordId, record]
+                        properties:
+                          mode:
+                            type: string
+                            enum: [full]
+                            example: full
+                          recordType:
+                            type: string
+                            enum: [lead, case, partner, clinic, location]
+                          recordId:
+                            type: integer
+                          record:
+                            type: object
+                            description: Full payload from the corresponding resource detail/hierarchy command.
+                            additionalProperties: true
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

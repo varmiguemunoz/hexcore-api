@@ -1,0 +1,75 @@
+post:
+  tags: [Cases]
+  summary: Archive case
+  description: >
+    Archives a case with a required reason and optional notes.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [reason]
+          properties:
+            reason:
+              type: string
+              enum: [settled, dismissed, transferred, completed, other]
+              example: settled
+            notes:
+              type: string
+              maxLength: 1000
+  responses:
+    200:
+      description: Case archived successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case archived successfully
+                  data:
+                    type: object
+                    properties:
+                      case:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          caseNumber:
+                            type: string
+                          title:
+                            type: string
+                          status:
+                            type: string
+                          archivedAt:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          archiveReason:
+                            type: string
+                            nullable: true
+                          archiveNotes:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

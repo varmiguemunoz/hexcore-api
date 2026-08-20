@@ -1,0 +1,81 @@
+get:
+  tags: [Communications A2P]
+  summary: Search available phone numbers
+  description: >
+    Returns a list of available US local phone numbers from Twilio that can be
+    purchased for A2P 10DLC messaging. Optionally filter by area code.
+    Use this endpoint to let the user pick a number before submitting the
+    A2P registration via `POST /a2p/register`.
+    Requires the `manage_a2p_registration` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: areaCode
+      schema:
+        type: string
+        pattern: '^\d{3}$'
+      description: 3-digit US area code to filter results (e.g. `312` for Chicago).
+      example: "312"
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 50
+      description: Maximum number of results to return.
+  responses:
+    '200':
+      description: Available phone numbers retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      phoneNumbers:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            phoneNumber:
+                              type: string
+                              description: E.164-formatted phone number.
+                              example: "+13125550100"
+                            friendlyName:
+                              type: string
+                              description: Human-readable formatted number.
+                              example: "(312) 555-0100"
+                            locality:
+                              type: string
+                              nullable: true
+                              example: "Chicago"
+                            region:
+                              type: string
+                              example: "IL"
+                            capabilities:
+                              type: object
+                              properties:
+                                voice:
+                                  type: boolean
+                                  example: true
+                                sms:
+                                  type: boolean
+                                  example: true
+                                mms:
+                                  type: boolean
+                                  example: true
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

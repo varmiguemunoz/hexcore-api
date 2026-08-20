@@ -1,0 +1,52 @@
+get:
+  tags: [Leads]
+  summary: Get referral sources
+  description: >
+    Returns Partner records as referral source options with auto-suggest capability.
+    Supports filtering by search term (matches organizationName) and partnerType.
+    Returns up to 10 results ordered by organizationName.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: search
+      schema:
+        type: string
+      description: Search term — matches against organizationName.
+    - in: query
+      name: type
+      schema:
+        type: string
+      description: Filter by partnerType (e.g. Law Firm, Medical Clinic).
+  responses:
+    200:
+      description: Referral sources retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        organizationName:
+                          type: string
+                        partnerType:
+                          type: string
+                        mainPhone:
+                          type: string
+                          nullable: true
+                        generalEmail:
+                          type: string
+                          nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

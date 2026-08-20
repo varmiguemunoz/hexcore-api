@@ -1,0 +1,27 @@
+get:
+  tags: [Common]
+  summary: Get US states
+  description: >
+    Returns the list of US states for address forms.
+    No authentication required.
+  responses:
+    200:
+      description: States retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        abbreviation:
+                          type: string
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

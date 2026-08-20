@@ -1,0 +1,18 @@
+description: Request validation failed
+content:
+  application/json:
+    schema:
+      allOf:
+        - $ref: '../schemas/ApiResponse.yaml'
+        - type: object
+          properties:
+            success:
+              example: false
+            status:
+              example: 422
+            message:
+              example: Validation errors
+            errors:
+              example:
+                - field: email
+                  message: "Email is required"

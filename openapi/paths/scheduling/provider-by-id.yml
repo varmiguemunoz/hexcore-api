@@ -1,0 +1,257 @@
+get:
+  tags: [Scheduling]
+  summary: Get provider by ID
+  description: Returns a single provider with its associated clinic location.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Provider ID
+  responses:
+    200:
+      description: Provider retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      provider:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          phone:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          role:
+                            type: string
+                            nullable: true
+                          specialty:
+                            type: string
+                            nullable: true
+                          clinicLocationId:
+                            type: integer
+                            nullable: true
+                          clinicLocation:
+                            type: object
+                            nullable: true
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              address:
+                                type: string
+                              phone:
+                                type: string
+                                nullable: true
+                              email:
+                                type: string
+                                nullable: true
+                              active:
+                                type: boolean
+                          calendarColor:
+                            type: string
+                          active:
+                            type: boolean
+                          businessHours:
+                            type: object
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+patch:
+  tags: [Scheduling]
+  summary: Update provider
+  description: Partially updates a provider in the authenticated organization. Set clinicLocationId to null to disassociate the clinic location.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Provider ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            name:
+              type: string
+              maxLength: 255
+            phone:
+              type: string
+              maxLength: 50
+              nullable: true
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            role:
+              type: string
+              maxLength: 100
+              nullable: true
+            specialty:
+              type: string
+              maxLength: 255
+              nullable: true
+            clinicLocationId:
+              type: integer
+              nullable: true
+              description: ID of an active clinic location. Send null to disassociate.
+            calendarColor:
+              type: string
+              pattern: '^#([0-9A-Fa-f]{6})$'
+            businessHours:
+              type: object
+  responses:
+    200:
+      description: Provider updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Provider updated successfully
+                  data:
+                    type: object
+                    properties:
+                      provider:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          phone:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          role:
+                            type: string
+                            nullable: true
+                          specialty:
+                            type: string
+                            nullable: true
+                          clinicLocationId:
+                            type: integer
+                            nullable: true
+                          clinicLocation:
+                            type: object
+                            nullable: true
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              address:
+                                type: string
+                              phone:
+                                type: string
+                                nullable: true
+                              email:
+                                type: string
+                                nullable: true
+                              active:
+                                type: boolean
+                          calendarColor:
+                            type: string
+                          active:
+                            type: boolean
+                          businessHours:
+                            type: object
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+    400:
+      description: Validation failed
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Scheduling]
+  summary: Delete provider
+  description: Soft deletes a provider by setting active=false.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Provider ID
+  responses:
+    200:
+      description: Provider deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Provider deleted successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      active:
+                        type: boolean
+                        example: false
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    409:
+      description: Provider has active appointments and cannot be deleted
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

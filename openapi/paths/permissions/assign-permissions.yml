@@ -1,0 +1,49 @@
+post:
+  tags: [Permissions]
+  summary: Assign permissions to role
+  description: >
+    Assigns one or more permissions to a role by their IDs.
+    Requires the `assign_permission` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [roleId, permissionIds]
+          properties:
+            roleId:
+              type: integer
+              description: Role ID to assign permissions to
+              example: 2
+            permissionIds:
+              type: array
+              items:
+                type: integer
+              description: Array of permission IDs to assign
+              example: [1, 3, 5, 7]
+  responses:
+    200:
+      description: Permissions assigned successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Permissions assigned successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

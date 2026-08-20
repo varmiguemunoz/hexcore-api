@@ -1,0 +1,249 @@
+get:
+  tags: [Clinics]
+  summary: Get clinics list
+  description: Returns paginated non-deleted clinics for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+    - in: query
+      name: search
+      schema:
+        type: string
+    - in: query
+      name: sortBy
+      schema:
+        type: string
+        enum: [createdAt, updatedAt, locationName, providerName, email]
+        default: createdAt
+    - in: query
+      name: sortOrder
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+  responses:
+    200:
+      description: Clinics retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      clinics:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            organizationId:
+                              type: integer
+                            providerName:
+                              type: string
+                              nullable: true
+                            hours:
+                              type: string
+                              nullable: true
+                            phone:
+                              type: string
+                              nullable: true
+                            email:
+                              type: string
+                              nullable: true
+                            note:
+                              type: string
+                              nullable: true
+                            locationName:
+                              type: string
+                            locationType:
+                              type: string
+                            address1:
+                              type: string
+                            address2:
+                              type: string
+                              nullable: true
+                            city:
+                              type: string
+                            state:
+                              type: string
+                            zip:
+                              type: string
+                            country:
+                              type: string
+                              nullable: true
+                            createdBy:
+                              type: integer
+                            updatedBy:
+                              type: integer
+                              nullable: true
+                            deletedAt:
+                              type: string
+                              format: date-time
+                              nullable: true
+                            createdAt:
+                              type: string
+                              format: date-time
+                            updatedAt:
+                              type: string
+                              format: date-time
+                            medicalPracticeAreas:
+                              type: array
+                              items:
+                                type: object
+                      pagination:
+                        type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Clinics]
+  summary: Create clinic
+  description: Creates a clinic using only fields present in schema.prisma plus medicalPracticeAreaIds for the join relation.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [locationName, locationType, address1, city, state, zip]
+          properties:
+            providerName:
+              type: string
+            hours:
+              type: string
+              nullable: true
+            phone:
+              type: string
+              nullable: true
+            email:
+              type: string
+              format: email
+              nullable: true
+            note:
+              type: string
+              nullable: true
+            locationName:
+              type: string
+            locationType:
+              type: string
+            address1:
+              type: string
+            address2:
+              type: string
+              nullable: true
+            city:
+              type: string
+            state:
+              type: string
+            zip:
+              type: string
+            country:
+              type: string
+              default: US
+            medicalPracticeAreaIds:
+              type: array
+              items:
+                type: integer
+  responses:
+    201:
+      description: Clinic created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Clinic created successfully
+                  data:
+                    type: object
+                    properties:
+                      clinic:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          providerName:
+                            type: string
+                            nullable: true
+                          hours:
+                            type: string
+                            nullable: true
+                          phone:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          note:
+                            type: string
+                            nullable: true
+                          locationName:
+                            type: string
+                          locationType:
+                            type: string
+                          address1:
+                            type: string
+                          address2:
+                            type: string
+                            nullable: true
+                          city:
+                            type: string
+                          state:
+                            type: string
+                          zip:
+                            type: string
+                          country:
+                            type: string
+                            nullable: true
+                          createdBy:
+                            type: integer
+                          updatedBy:
+                            type: integer
+                            nullable: true
+                          deletedAt:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          createdAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+                          medicalPracticeAreas:
+                            type: array
+                            items:
+                              type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

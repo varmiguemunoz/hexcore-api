@@ -1,0 +1,125 @@
+patch:
+  tags: [Settings]
+  summary: Update user
+  description: Updates a user in the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: User ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            firstName:
+              type: string
+            lastName:
+              type: string
+            email:
+              type: string
+              format: email
+            roleKey:
+              type: string
+              enum: [owner, manager, member, viewer]
+            role:
+              type: string
+              description: Legacy role value accepted temporarily for compatibility.
+            status:
+              type: string
+              enum: [active, pending, disabled, locked]
+            phone:
+              type: string
+              nullable: true
+            department:
+              type: string
+            password:
+              type: string
+            currentPassword:
+              type: string
+            logo:
+              type: string
+              format: uri
+  responses:
+    200:
+      description: User updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: User updated successfully
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          role:
+                            type: string
+                          roleId:
+                            type: integer
+                          roleKey:
+                            type: string
+                            enum: [owner, manager, member, viewer]
+                            nullable: true
+                          roleLabel:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Settings]
+  summary: Delete user
+  description: Soft-deletes a user from the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: User ID
+  responses:
+    200:
+      description: User deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: User deleted successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

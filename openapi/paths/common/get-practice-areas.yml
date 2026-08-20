@@ -1,0 +1,48 @@
+get:
+  tags: [Common]
+  summary: Get practice areas
+  description: >
+    Returns all active global practice area catalog rows. These values populate
+    partner practice area dropdowns. Practice areas are shared across all
+    organizations and are not org-scoped.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Practice areas retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, code, name, displayOrder, active]
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        code:
+                          type: string
+                          example: personal_injury_mva
+                        name:
+                          type: string
+                          example: Personal Injury - MVA
+                        displayOrder:
+                          type: integer
+                          example: 1
+                        active:
+                          type: boolean
+                          example: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

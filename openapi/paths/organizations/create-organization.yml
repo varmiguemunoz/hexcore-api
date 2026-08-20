@@ -1,0 +1,56 @@
+post:
+  tags: [Organizations]
+  summary: Create organization
+  description: >
+    Creates a new organization owned by the authenticated user.
+    The owner is set automatically from the session.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [name]
+          properties:
+            name:
+              type: string
+              maxLength: 500
+              example: Acme Law Firm
+            description:
+              type: string
+              maxLength: 1000
+              example: Full-service personal injury law firm
+  responses:
+    201:
+      description: Organization created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Organization created successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      description:
+                        type: string
+                      ownerId:
+                        type: integer
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

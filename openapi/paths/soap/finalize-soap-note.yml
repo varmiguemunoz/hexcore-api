@@ -1,0 +1,65 @@
+post:
+  tags: [SOAP Notes]
+  summary: Finalize SOAP note
+  description: >
+    Transitions a SOAP note from `draft` to `finalized`. Sets `signedByUserId` and `signedAt`.
+    Finalized notes cannot be edited — use the amend endpoint to reopen them.
+    Requires `manage_soap_notes` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: path
+      name: noteId
+      required: true
+      schema:
+        type: integer
+      description: SOAP Note ID
+  responses:
+    200:
+      description: SOAP note finalized successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: SOAP note finalized successfully
+                  data:
+                    type: object
+                    properties:
+                      note:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          status:
+                            type: string
+                            example: finalized
+                          signedByUserId:
+                            type: integer
+                          signedAt:
+                            type: string
+                            format: date-time
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

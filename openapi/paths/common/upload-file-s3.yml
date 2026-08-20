@@ -1,0 +1,101 @@
+post:
+  tags: [Common]
+  summary: Upload file to S3
+  description: >
+    Uploads one file to AWS S3 and creates a record in the `files` table.
+    Use `multipart/form-data`.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          required:
+            - file
+            - entityType
+            - entityId
+          properties:
+            file:
+              type: string
+              format: binary
+              description: File to upload (image/pdf/doc/csv/xls/txt)
+            entityType:
+              type: string
+              enum: [lead, case, contact, company, user, organization]
+              example: case
+            entityId:
+              type: integer
+              minimum: 1
+              example: 1
+            category:
+              type: string
+              enum:
+                - medical_records
+                - legal_documents
+                - insurance_documents
+                - correspondence
+                - photos
+                - reports
+                - contracts
+                - identification
+                - financial
+                - other
+              default: other
+              example: photos
+        encoding:
+          file:
+            contentType: application/octet-stream
+  responses:
+    200:
+      description: File uploaded successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: File uploaded successfully
+              id:
+                type: integer
+                example: 4
+              url:
+                type: string
+                format: uri
+                example: https://hexcore-dev-attachments.s3.us-east-1.amazonaws.com/uploads/1776316036549-34387008-NON-DISCLOSURE_AGREEMENT__NDA__-_Miguel_Angel_Munoz-Sign.pdf
+              fileName:
+                type: string
+                example: NON-DISCLOSURE AGREEMENT (NDA) - Miguel Angel Munoz-Sign.pdf
+          example:
+            success: true
+            message: File uploaded successfully
+            id: 4
+            url: https://hexcore-dev-attachments.s3.us-east-1.amazonaws.com/uploads/1776316036549-34387008-NON-DISCLOSURE_AGREEMENT__NDA__-_Miguel_Angel_Munoz-Sign.pdf
+            fileName: NON-DISCLOSURE AGREEMENT (NDA) - Miguel Angel Munoz-Sign.pdf
+    400:
+      description: Bad request (missing file, invalid entityType/entityId/category, or invalid file type)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode:
+                type: integer
+                example: 400
+              error:
+                type: string
+                example: Bad Request
+              message:
+                type: string
+                example: 'Invalid entityType "foo". Allowed: lead, case, contact, company, user, organization'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

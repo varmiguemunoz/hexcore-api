@@ -1,0 +1,47 @@
+get:
+  tags: [Permissions]
+  summary: Get role permissions
+  description: >
+    Returns the permissions assigned to a specific role.
+    Requires either `view_permissions` or `view_role` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: roleId
+      required: true
+      schema:
+        type: integer
+      description: Role ID
+  responses:
+    200:
+      description: Role permissions retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        name:
+                          type: string
+                        description:
+                          type: string
+                        resource:
+                          type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

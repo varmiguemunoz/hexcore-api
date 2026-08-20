@@ -1,0 +1,52 @@
+get:
+  tags: [Companies]
+  summary: Get company referrals
+  description: >
+    Returns a paginated list of referrals associated with a specific company.
+    Supports filtering by referral status.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Company ID
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+      description: Page number
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+      description: Items per page
+    - in: query
+      name: status
+      schema:
+        type: string
+      description: Filter by referral status
+  responses:
+    200:
+      description: Company referrals retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Paginated referrals list
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

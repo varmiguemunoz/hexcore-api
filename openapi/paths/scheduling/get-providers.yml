@@ -1,0 +1,45 @@
+get:
+  tags: [Scheduling]
+  summary: Get appointment providers
+  description: Returns active clinics/providers available for scheduling.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Providers retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      providers:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            providerName:
+                              type: string
+                              nullable: true
+                            locationName:
+                              type: string
+                              nullable: true
+                            phone:
+                              type: string
+                              nullable: true
+                            email:
+                              type: string
+                              format: email
+                              nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

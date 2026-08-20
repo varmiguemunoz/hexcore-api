@@ -1,0 +1,91 @@
+services:
+  hexcore-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hexcore-api
+    restart: unless-stopped
+    ports:
+      - '5003:3000'
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=1
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    env_file:
+      - .env
+    environment:
+      # All DB/AWS/Redis vars come from .env file via env_file above
+      # Override host configs for internal Docker network
+      - DATABASE_HOST=hexcore-postgres
+      - REDIS_HOST=hexcore-redis
+      - REDIS_PORT=6379
+      - DATABASE_URL=postgresql://hexcore_user:hexcore_password@hexcore-postgres:5432/hexcore_db?schema=public
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=1000
+    volumes:
+      - ./uploads:/app/uploads
+      - ./logs:/app/logs
+      - ./src/shared/infrastructure/database/prisma/migrations:/app/src/shared/infrastructure/database/prisma/migrations
+    # Use the docker-entrypoint.sh to run migrations then start the app
+    entrypoint: ['/sbin/tini', '--']
+    command: ['sh', '/app/docker-entrypoint.sh', 'node', 'src/index.js']
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - hexcore-network
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:3000/api/v1/health']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: hexcore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hexcore_user
+      POSTGRES_PASSWORD: hexcore_password
+      POSTGRES_DB: hexcore_db
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - hexcore-network
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hexcore_user -d hexcore_db']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: hexcore-redis
+    restart: unless-stopped
+    ports:
+      - '6381:6379'
+    volumes:
+      - redis-data:/data
+    networks:
+      - hexcore-network
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+
+networks:
+  hexcore-network:
+    driver: bridge

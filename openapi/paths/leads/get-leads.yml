@@ -1,0 +1,215 @@
+get:
+  tags: [Leads]
+  summary: Get leads list
+  description: >
+    Returns paginated leads for the authenticated organization.
+    Converted leads are excluded by default. Use `includeConverted=true` to include them.
+    Results are ordered by `updatedAt` descending.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+    - in: query
+      name: search
+      schema:
+        type: string
+      description: Searches across patient firstName, middleName, lastName, email, and phone.
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum:
+          [
+            new_lead,
+            attemp_contact,
+            progress_contact,
+            contacted,
+            converted,
+            qualified_ready_convert,
+            disqualified_no_case,
+            disqualified_out_of_scope
+          ]
+      description: Filter by status code.
+    - in: query
+      name: assignedTo
+      schema:
+        type: integer
+      description: Filter by assignedIntakeCoordinatorId.
+    - in: query
+      name: includeConverted
+      description: When true, includes leads with status `converted`. Defaults to false.
+      schema:
+        type: boolean
+        default: false
+  responses:
+    200:
+      description: Leads retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      leads:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            leadInformation:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                patientId:
+                                  type: integer
+                                assignedIntakeCoordinatorId:
+                                  type: integer
+                                  nullable: true
+                                assignedToName:
+                                  type: string
+                                  nullable: true
+                                statusId:
+                                  type: integer
+                                statusCode:
+                                  type: string
+                                  nullable: true
+                                statusName:
+                                  type: string
+                                  nullable: true
+                                statusColor:
+                                  type: string
+                                  nullable: true
+                                sourceId:
+                                  type: integer
+                                  nullable: true
+                                marketingChannelId:
+                                  type: integer
+                                  nullable: true
+                                referralPartnerId:
+                                  type: integer
+                                  nullable: true
+                                referralPartner:
+                                  nullable: true
+                                  type: object
+                                  properties:
+                                    id:
+                                      type: integer
+                                    organizationName:
+                                      type: string
+                                    partnerType:
+                                      type: string
+                                attorneyPartnerId:
+                                  type: integer
+                                  nullable: true
+                                legalRepresentationStatus:
+                                  type: string
+                                  nullable: true
+                            incidentInformation:
+                              type: object
+                              properties:
+                                caseType:
+                                  type: string
+                                  nullable: true
+                                dateOfIncident:
+                                  type: string
+                                  format: date
+                                  nullable: true
+                                incidentDescription:
+                                  type: string
+                                  nullable: true
+                            patientDetails:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  nullable: true
+                                firstName:
+                                  type: string
+                                  nullable: true
+                                middleName:
+                                  type: string
+                                  nullable: true
+                                lastName:
+                                  type: string
+                                  nullable: true
+                                email:
+                                  type: string
+                                  nullable: true
+                                phone:
+                                  type: string
+                                  nullable: true
+                                dateOfBirth:
+                                  type: string
+                                  format: date
+                                  nullable: true
+                                gender:
+                                  type: string
+                                  nullable: true
+                                maritalStatus:
+                                  type: string
+                                  nullable: true
+                                last4DigitsOfSSN:
+                                  type: string
+                                  nullable: true
+                                address:
+                                  type: string
+                                  nullable: true
+                                city:
+                                  type: string
+                                  nullable: true
+                                state:
+                                  type: string
+                                  nullable: true
+                                zipCode:
+                                  type: string
+                                  nullable: true
+                                preferredContact:
+                                  type: string
+                                  nullable: true
+                                preferredLanguage:
+                                  type: string
+                                  nullable: true
+                                emergencyContactName:
+                                  type: string
+                                  nullable: true
+                                emergencyContactPhone:
+                                  type: string
+                                  nullable: true
+                                emergencyContactRelation:
+                                  type: string
+                                  nullable: true
+                            createdAt:
+                              type: string
+                              format: date-time
+                            updatedAt:
+                              type: string
+                              format: date-time
+                      pagination:
+                        type: object
+                        properties:
+                          currentPage:
+                            type: integer
+                          totalPages:
+                            type: integer
+                          totalItems:
+                            type: integer
+                          itemsPerPage:
+                            type: integer
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,232 @@
+{
+    "containerDefinitions": [
+        {
+            "cpu": 512,
+            "environment": [
+                {
+                    "name": "APP_ENV",
+                    "value": "${ENV}"
+                },
+                {
+                    "name": "LOGGING",
+                    "value": "true"
+                },
+                {
+                    "name": "REDIS_TLS",
+                    "value": "true"
+                },
+                {
+                    "name": "REDIS_PORT",
+                    "value": "6379"
+                },
+                {
+                    "name": "DATABASE_PORT",
+                    "value": "5432"
+                },
+                {
+                    "name": "DATABASE_SSL",
+                    "value": "true"
+                },
+                {
+                    "name": "DATABASE_SSL_CA",
+                    "value": "/app/certs/rds-ca-bundle.pem"
+                },
+                {
+                    "name": "SMS_ENABLED",
+                    "value": "true"
+                },
+                {
+                    "name": "TWILIO_VALIDATE_SIGNATURE",
+                    "value": "true"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_EMAIL",
+                    "value": "5"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_S3",
+                    "value": "3"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_SMS",
+                    "value": "3"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_SMS_INBOUND",
+                    "value": "5"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_SMS_STATUS_CALLBACK",
+                    "value": "5"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_CALL_STATUS",
+                    "value": "5"
+                },
+                {
+                    "name": "BULLMQ_CONCURRENCY_MMS_FETCH",
+                    "value": "3"
+                },
+                {
+                    "name": "S3_BUCKET_REGION",
+                    "value": "${AWS_DEFAULT_REGION}"
+                }
+            ],
+            "essential": true,
+            "image": "${IMAGE_URI}",
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/${PROJECT_NAME}-${ENV}-${APPLICATION}",
+                    "awslogs-create-group": "true",
+                    "awslogs-region": "${AWS_DEFAULT_REGION}",
+                    "awslogs-stream-prefix": "ecs"
+                },
+                "secretOptions": []
+            },
+            "memory": 1024,
+            "mountPoints": [],
+            "name": "${PROJECT_NAME}-${APPLICATION}",
+            "portMappings": [
+                {
+                    "containerPort": 3000,
+                    "hostPort": 3000,
+                    "name": "${PROJECT_NAME}-${APPLICATION}-3000-tcp",
+                    "protocol": "tcp"
+                }
+            ],
+            "secrets": [
+                {
+                    "name": "REDIS_HOST",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/redis_host"
+                },
+                {
+                    "name": "DATABASE_NAME",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/database_name"
+                },
+                {
+                    "name": "DATABASE_HOST",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/database_host"
+                },
+                {
+                    "name": "S3_BUCKET_NAME",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/s3_bucket_name"
+                },
+                {
+                    "name": "AWS_COGNITO_USER_POOL_ID",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/cognito_pool_id"
+                },
+                {
+                    "name": "AWS_COGNITO_CLIENT_ID",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/cognito_client_id"
+                },
+                {
+                    "name": "FRONTEND_URL",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/frontend_url"
+                },
+                {
+                    "name": "DATABASE_PASSWORD",
+                    "valueFrom": "arn:aws:secretsmanager:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:secret:${DATABASE_SECRET_NAME}:password::"
+                },
+                {
+                    "name": "DATABASE_USER",
+                    "valueFrom": "arn:aws:secretsmanager:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:secret:${DATABASE_SECRET_NAME}:username::"
+                },
+                {
+                    "name": "DIALECT",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/dialect"
+                },
+                {
+                    "name": "JWT_SECRET_KEY",
+                    "valueFrom": "arn:aws:secretsmanager:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:secret:${PROJECT_NAME}/${ENV}/${JWT_SECRET}:Value::"
+                },
+                {
+                    "name": "MFA_ENCRYPTION_KEY",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/mfa_key"
+                },
+                {
+                    "name": "SMTP_HOST",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/smtp_host"
+                },
+                {
+                    "name": "SMTP_PORT",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/smtp_port"
+                },
+                {
+                    "name": "SMTP_SECURE",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/smtp_secure"
+                },
+                {
+                    "name": "FROM_EMAIL",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/from_email"
+                },
+                {
+                    "name": "FROM_NAME",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/from_name"
+                },
+                {
+                    "name": "SMTP_USER",
+                    "valueFrom": "arn:aws:secretsmanager:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:secret:${PROJECT_NAME}/${ENV}/smtp-credentials:username::"
+                },
+                {
+                    "name": "TWILIO_ACCOUNT_SID",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/twilio_account_sid"
+                },
+                {
+                    "name": "TWILIO_AUTH_TOKEN",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/twilio_auth_token"
+                },
+                {
+                    "name": "TWILIO_FROM_NUMBER",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/twilio_from_number"
+                },
+                {
+                    "name": "TWILIO_PRIMARY_CUSTOMER_PROFILE_SID",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/twilio_primary_customer_profile_sid"
+                },
+                {
+                    "name": "PAUBOX_NOTIFICATIONS_API_KEY",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/paubox_notifications_api_key"
+                },
+                {
+                    "name": "PAUBOX_NOTIFICATIONS_USERNAME",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/paubox_notifications_username"
+                },
+                {
+                    "name": "PAUBOX_ORDERS_API_KEY",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/paubox_orders_api_key"
+                },
+                {
+                    "name": "PAUBOX_ORDERS_USERNAME",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/paubox_orders_username"
+                },
+                {
+                    "name": "PAUBOX_WEBHOOK_SECRET",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/paubox_webhook_secret"
+                },
+                {
+                    "name": "PAUBOX_NOTIFICATIONS_DOMAIN",
+                    "valueFrom": "arn:aws:ssm:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:parameter/${PROJECT_NAME}/${ENV}/paubox_notifications_domain"
+                },
+                {
+                    "name": "SMTP_PASS",
+                    "valueFrom": "arn:aws:secretsmanager:${AWS_DEFAULT_REGION}:${AWS_ACCOUNT_ID}:secret:${PROJECT_NAME}/${ENV}/smtp-credentials:password::"
+                }
+
+            ],
+            "systemControls": [],
+            "volumesFrom": []
+        }
+    ],
+    "cpu": "512",
+    "executionRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/ecsTaskExecutionRole",
+    "family": "${PROJECT_NAME}-${ENV}-${APPLICATION}-task-definition",
+    "memory": "1024",
+    "networkMode": "awsvpc",
+    "placementConstraints": [],
+    "requiresCompatibilities": [
+        "FARGATE"
+    ],
+    "taskRoleArn": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/ecsTasksRole",
+    "volumes": []
+}

@@ -1,0 +1,86 @@
+patch:
+  tags: [Cases]
+  summary: Update case status section
+  description: >
+    Updates case status and/or priority. Archival statuses are not allowed here and must use archive endpoint.
+    When `notes` is provided, it is also persisted into `cases.notes` (latest note) and included in case activity metadata.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            status:
+              type: string
+              enum:
+                - new_case
+                - intake_in_progress
+                - to_be_scheduled
+                - active_in_treatment
+                - treatment_completed
+                - awaiting_settlement_payment
+                - paid_in_full
+                - review_request
+                - intake
+                - treatment
+                - legal
+                - completed
+            priority:
+              type: string
+              enum: [low, medium, high]
+            notes:
+              type: string
+              maxLength: 1000
+          anyOf:
+            - required: [status]
+            - required: [priority]
+  responses:
+    200:
+      description: Case status updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case status updated successfully
+                  data:
+                    type: object
+                    properties:
+                      statusInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          status:
+                            type: string
+                          priority:
+                            type: string
+                          updatedAt:
+                            type: string
+                            format: date-time
+                          notes:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

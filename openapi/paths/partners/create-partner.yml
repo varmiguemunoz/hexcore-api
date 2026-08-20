@@ -1,0 +1,154 @@
+post:
+  tags: [Partners]
+  summary: Create new partner
+  description: >
+    Creates a new partner for the authenticated user's organization.
+    Supports nested contacts array with primary contact designation.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [partnerType, organizationName, relationshipOwnerId, mainPhone]
+          properties:
+            partnerType:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: Law Firm
+            organizationName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: Smith & Associates
+            relationshipStatus:
+              type: string
+              maxLength: 100
+              example: Active
+            relationshipOwnerId:
+              type: integer
+              description: User ID of the relationship owner
+              example: 1
+            referralDirection:
+              type: string
+              maxLength: 100
+              example: Bi-directional
+            mainPhone:
+              type: string
+              minLength: 2
+              maxLength: 50
+              example: "+1-555-111-2222"
+            faxNumber:
+              type: string
+              maxLength: 50
+            generalEmail:
+              type: string
+              format: email
+              maxLength: 255
+              example: info@smithlaw.com
+            websiteUrl:
+              type: string
+              maxLength: 255
+              example: https://smithlaw.com
+            primaryAddress:
+              type: string
+              maxLength: 2000
+              example: 789 Legal Blvd, Miami, FL 33101
+            billingAddressSameAsPrimary:
+              type: boolean
+            practiceAreas:
+              type: array
+              items:
+                type: string
+                maxLength: 100
+              example: ["Personal Injury", "Medical Malpractice"]
+            firmSize:
+              type: string
+              maxLength: 50
+              example: "11-50"
+            referralAgreementStatus:
+              type: string
+              maxLength: 100
+              example: Signed
+            commissionSplit:
+              type: number
+              minimum: 0
+              maximum: 100
+              example: 30
+            contacts:
+              type: array
+              description: Contact persons at the partner organization
+              items:
+                type: object
+                properties:
+                  firstName:
+                    type: string
+                    maxLength: 255
+                    example: Jane
+                  lastName:
+                    type: string
+                    maxLength: 255
+                    example: Smith
+                  role:
+                    type: string
+                    maxLength: 100
+                    example: Managing Partner
+                  directPhone:
+                    type: string
+                    maxLength: 50
+                    example: "+1-555-111-3333"
+                  directEmail:
+                    type: string
+                    format: email
+                    maxLength: 255
+                    example: jane@smithlaw.com
+                  isPrimary:
+                    type: boolean
+                    example: true
+            onboardingDate:
+              type: string
+              format: date
+            lastInteractionDate:
+              type: string
+              format: date
+            internalNotes:
+              type: string
+              maxLength: 2000
+            active:
+              type: boolean
+              default: true
+  responses:
+    201:
+      description: Partner created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner created successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      partnerType:
+                        type: string
+                      organizationName:
+                        type: string
+                      active:
+                        type: boolean
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,87 @@
+get:
+  tags: [Communications]
+  summary: List conversations
+  description: >
+    Returns a paginated list of conversations for the authenticated organization.
+    Results are ordered by `lastMessageAt` descending.
+    Filter by channel, status, assignedTo, unread flag, or tags.
+    The `tags` query parameter accepts a comma-separated string or multiple values.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+    - in: query
+      name: channel
+      schema:
+        type: string
+        enum: [sms, email]
+      description: Filter by communication channel.
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum: [open, closed, archived]
+      description: Filter by conversation status.
+    - in: query
+      name: assignedToId
+      schema:
+        type: integer
+      description: Filter by the ID of the assigned team member.
+    - in: query
+      name: unreadOnly
+      schema:
+        type: boolean
+        default: false
+      description: When true, returns only conversations with unread messages.
+    - in: query
+      name: tags
+      schema:
+        type: string
+      description: >
+        Comma-separated list of tags to filter by (e.g. `follow-up,urgent`).
+        Can also be sent as repeated query params.
+  responses:
+    '200':
+      description: Conversations retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: '../../components/schemas/CommConversation.yaml'
+                      total:
+                        type: integer
+                        example: 48
+                      page:
+                        type: integer
+                        example: 1
+                      limit:
+                        type: integer
+                        example: 20
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,41 @@
+get:
+  tags: [Companies]
+  summary: Get company performance stats
+  description: >
+    Returns performance statistics for a specific company
+    within a configurable timeframe.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Company ID
+    - in: query
+      name: timeframe
+      schema:
+        type: integer
+        default: 30
+      description: Timeframe in days for the stats
+  responses:
+    200:
+      description: Company stats retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Performance statistics for the company
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

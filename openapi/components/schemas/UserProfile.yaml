@@ -1,0 +1,44 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 1
+  firstName:
+    type: string
+    example: "Jane"
+  lastName:
+    type: string
+    example: "Doe"
+  email:
+    type: string
+    format: email
+    example: "jane@example.com"
+  phone:
+    type: string
+    nullable: true
+    example: "+1-555-0100"
+  title:
+    type: string
+    nullable: true
+    example: "Case Manager"
+  avatarS3Key:
+    type: string
+    nullable: true
+    example: "avatars/user-1.png"
+  status:
+    type: string
+    enum: [pending, active, disabled, locked]
+    example: "active"
+  timezone:
+    type: string
+    example: "America/New_York"
+  locale:
+    type: string
+    example: "en-US"
+  mfaEnrolled:
+    type: boolean
+    example: false
+  mfaMethod:
+    type: string
+    nullable: true
+    example: "totp"

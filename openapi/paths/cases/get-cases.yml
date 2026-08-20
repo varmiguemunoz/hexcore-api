@@ -1,0 +1,230 @@
+get:
+  tags: [Cases]
+  summary: Get cases list
+  description: Returns paginated cases for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 10
+    - in: query
+      name: search
+      schema:
+        type: string
+    - in: query
+      name: status
+      schema:
+        type: string
+    - in: query
+      name: paymentStatus
+      schema:
+        type: string
+    - in: query
+      name: assignedTo
+      schema:
+        type: integer
+    - in: query
+      name: showArchived
+      schema:
+        type: boolean
+        default: false
+    - in: query
+      name: sortBy
+      schema:
+        type: string
+        default: createdAt
+    - in: query
+      name: sortOrder
+      schema:
+        type: string
+        enum: [asc, desc]
+        default: desc
+  responses:
+    200:
+      description: Cases retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      cases:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            caseInformation:
+                              type: object
+                              properties:
+                                patientId:
+                                  type: integer
+                                  nullable: true
+                                majorOrMinorInjury:
+                                  type: string
+                                  nullable: true
+                                typeOfInjury:
+                                  type: array
+                                  items:
+                                    type: string
+                                  nullable: true
+                            patientDetails:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  nullable: true
+                                maritalStatus:
+                                  type: string
+                                  nullable: true
+                                last4DigitsOfSSN:
+                                  type: string
+                                  nullable: true
+                      pagination:
+                        type: object
+                        properties:
+                          currentPage:
+                            type: integer
+                          totalPages:
+                            type: integer
+                          totalItems:
+                            type: integer
+                          itemsPerPage:
+                            type: integer
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Cases]
+  summary: Create case
+  description: Creates a new case.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [firstName, lastName, email, phone, dateOfBirth, title, incidentDate, incidentType]
+          properties:
+            firstName:
+              type: string
+            middleName:
+              type: string
+              nullable: true
+            lastName:
+              type: string
+            email:
+              type: string
+              format: email
+            phone:
+              type: string
+            dateOfBirth:
+              type: string
+              format: date
+            maritalStatus:
+              type: string
+              nullable: true
+            last4DigitsOfSSN:
+              type: string
+              pattern: '^\d{4}$'
+              nullable: true
+            title:
+              type: string
+            description:
+              type: string
+              nullable: true
+            incidentDate:
+              type: string
+              format: date
+            incidentType:
+              type: string
+            firstMedicalVisit:
+              type: string
+              nullable: true
+              description: Optional. First medical visit date. Accepts YYYY-MM-DD, empty string, or null.
+              example: '2026-04-02'
+            totalNumberOfVisits:
+              type: string
+              nullable: true
+              description: Optional. Total number of visits. Accepts string, empty string, or null.
+              example: '2'
+            lastMedicalVisit:
+              type: string
+              nullable: true
+              description: Optional. Last medical visit date. Accepts YYYY-MM-DD, empty string, or null.
+              example: '2026-04-02'
+            status:
+              type: string
+              nullable: true
+            priority:
+              type: string
+              enum: [low, medium, high]
+            assignedTo:
+              type: integer
+              nullable: true
+            majorOrMinorInjury:
+              type: string
+              description: Indicates whether the injury is major or minor
+              enum:
+                - major
+                - minor
+                - unknown
+              default: unknown
+              nullable: true
+            typeOfInjury:
+              type: array
+              description: List of injury types
+              items:
+                type: string
+                minLength: 1
+              default: []
+              nullable: true
+  responses:
+    201:
+      description: Case created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case created successfully
+                  data:
+                    type: object
+                    properties:
+                      case:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          caseNumber:
+                            type: string
+                          status:
+                            type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

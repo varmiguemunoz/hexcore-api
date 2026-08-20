@@ -1,0 +1,66 @@
+patch:
+  tags: [Scheduling]
+  summary: Reschedule appointment
+  description: Updates appointment date/time and duration, validating scheduling conflicts.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Appointment ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [date, startTime, endTime]
+          properties:
+            date:
+              type: string
+              format: date
+            startTime:
+              type: string
+              example: '09:30'
+            endTime:
+              type: string
+              example: '10:15'
+  responses:
+    200:
+      description: Appointment rescheduled successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment rescheduled successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      appointmentDate:
+                        type: string
+                        format: date
+                      startTime:
+                        type: string
+                      endTime:
+                        type: string
+    400:
+      description: Invalid schedule data (for example endTime before startTime)
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    409:
+      description: Provider has a conflicting appointment in the requested time
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

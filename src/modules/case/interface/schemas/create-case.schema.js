@@ -1,0 +1,131 @@
+import Joi from 'joi';
+import {
+  nullable,
+  nullableAlt,
+  MAJOR_OR_MINOR_INJURY_VALUES,
+  nameSchema,
+  middleNameSchema,
+  emailSchema,
+  phoneSchema,
+  patientPhoneSchema,
+  pastDateSchema,
+  genderSchema,
+  addressSchema,
+  citySchema,
+  stateSchema,
+  zipCodeSchema,
+  preferredLanguageSchema,
+  preferredContactSchema,
+  maritalStatusSchema,
+  ssnLast4Schema,
+  titleSchema,
+  descriptionSchema,
+  incidentTypeSchema,
+  statusSchema,
+  prioritySchema,
+  positiveIntegerSchema,
+  referralAttributionSchema,
+  treatmentTypeSchema,
+  treatmentProviderSchema,
+  estimatedDurationSchema,
+  leadSourceSchema,
+  referralSourceSchema,
+  referralStatusSchema,
+  referralAgreementSchema,
+  lienTypeSchema,
+  lienStatusSchema,
+  positiveNumberSchema,
+  paymentStatusSchema,
+  notesSchema,
+  attachmentsSchema,
+  treatmentProvidersSchema,
+  practiceAreasSchema,
+  shortTitleSchema,
+  stringSchema,
+  typeOfInjurySchema,
+  caseTypeSchema
+} from './case-primitives.schema.js';
+
+export const createCaseSchema = Joi.object({
+  preferredLanguage: nullable(preferredLanguageSchema),
+  preferredContact: nullable(preferredContactSchema),
+  maritalStatus: nullable(maritalStatusSchema),
+  last4DigitsOfSSN: nullable(ssnLast4Schema),
+
+  firstName: nullable(nameSchema),
+  middleName: nullable(middleNameSchema),
+  lastName: nullable(nameSchema),
+  email: nullable(emailSchema),
+  phone: nullable(phoneSchema),
+
+  patientName: nullable(nameSchema),
+  patientEmail: nullable(emailSchema),
+  patientPhone: nullable(patientPhoneSchema),
+  dateOfBirth: nullable(pastDateSchema),
+  gender: nullable(genderSchema),
+
+  address: nullable(addressSchema),
+  practiceAreas: nullable(practiceAreasSchema),
+  city: nullable(citySchema),
+  state: nullable(stateSchema),
+  zipCode: nullable(zipCodeSchema),
+
+  title: nullable(titleSchema),
+  description: nullable(descriptionSchema),
+  incidentDate: nullable(pastDateSchema),
+  incidentType: nullable(incidentTypeSchema),
+
+  status: nullable(statusSchema.default('new_case')),
+  priority: nullable(prioritySchema.default('medium')),
+
+  originalLeadId: nullable(positiveIntegerSchema),
+  referralAttribution: nullable(referralAttributionSchema),
+
+  treatmentStartDate: nullable(pastDateSchema),
+  leadSource: nullable(leadSourceSchema),
+  referralSource: nullable(referralSourceSchema),
+  treatmentType: nullable(treatmentTypeSchema),
+  treatmentProvider: nullable(treatmentProviderSchema),
+  estimatedDuration: nullable(estimatedDurationSchema),
+  firstMedicalVisit: nullable(pastDateSchema),
+  totalNumberOfVisits: nullable(Joi.number().integer()),
+  lastMedicalVisit: nullable(pastDateSchema),
+
+  attorneyFirm: nullable(Joi.string().max(255)),
+
+  emergencyContactName: nullable(shortTitleSchema),
+  emergencyContactPhone: nullable(phoneSchema),
+  emergencyContactRelation: nullable(preferredContactSchema),
+
+  referralStatus: nullable(referralStatusSchema),
+  referralAgreement: nullable(referralAgreementSchema),
+
+  totalBilled: nullable(Joi.number()),
+  amountAgreed: nullable(Joi.number()),
+  amountPaid: nullable(Joi.number()),
+  outstandingBalance: nullable(Joi.number()),
+
+  lienType: nullable(lienTypeSchema),
+  lienStatus: nullable(lienStatusSchema),
+  expectedSettlement: nullable(positiveNumberSchema),
+  settlementDate: nullable(Joi.date()),
+  paymentStatus: nullable(paymentStatusSchema.default('pending')),
+  expectedPayment: nullable(positiveNumberSchema),
+  assignedTo: nullable(positiveIntegerSchema),
+
+  notes: nullable(notesSchema),
+  attachments: nullable(attachmentsSchema),
+  patientDOB: nullable(pastDateSchema),
+  treatmentProviders: nullable(treatmentProvidersSchema),
+  majorOrMinorInjury: nullable(
+    Joi.string()
+      .valid(...MAJOR_OR_MINOR_INJURY_VALUES)
+      .default('unknown')
+  ),
+  typeOfInjury: nullable(typeOfInjurySchema),
+  caseType: nullable(caseTypeSchema),
+  referredOut: nullable(Joi.boolean()),
+  referralPartnerId: nullable(positiveIntegerSchema),
+  referredOutPartnerId: nullable(positiveIntegerSchema),
+  lawFirmName: nullable(stringSchema)
+}).options({ allowUnknown: true });

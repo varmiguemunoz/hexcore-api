@@ -1,0 +1,81 @@
+patch:
+  tags: [Clinics]
+  summary: Update clinic
+  description: Updates an existing clinic using fields present in schema.prisma.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Clinic ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            providerName:
+              type: string
+              nullable: true
+            hours:
+              type: string
+              nullable: true
+            phone:
+              type: string
+              nullable: true
+            email:
+              type: string
+              format: email
+              nullable: true
+            note:
+              type: string
+              nullable: true
+            locationName:
+              type: string
+            locationType:
+              type: string
+            address1:
+              type: string
+            address2:
+              type: string
+              nullable: true
+            city:
+              type: string
+            state:
+              type: string
+            zip:
+              type: string
+            country:
+              type: string
+              nullable: true
+            medicalPracticeAreaIds:
+              type: array
+              items:
+                type: integer
+  responses:
+    200:
+      description: Clinic updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Clinic updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,73 @@
+post:
+  tags: [Cases]
+  summary: Restore archived case
+  description: >
+    Restores a previously archived case back to active status.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            reason:
+              type: string
+              nullable: true
+            notes:
+              type: string
+              maxLength: 1000
+              nullable: true
+  responses:
+    200:
+      description: Case restored successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case restored successfully
+                  data:
+                    type: object
+                    properties:
+                      case:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          caseNumber:
+                            type: string
+                          title:
+                            type: string
+                          status:
+                            type: string
+                          updatedAt:
+                            type: string
+                            format: date-time
+                          restoreReason:
+                            type: string
+                            nullable: true
+                          restoreNotes:
+                            type: string
+                            nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

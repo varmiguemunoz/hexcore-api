@@ -1,0 +1,42 @@
+get:
+  tags: [Common]
+  summary: Proxy S3 image
+  description: >
+    Proxies an S3 image to avoid CORS issues.
+    Only allows valid S3/amazonaws.com URLs.
+    Requires authentication and `view_files` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: url
+      required: true
+      schema:
+        type: string
+        format: uri
+      description: S3 URL of the image to proxy
+  responses:
+    200:
+      description: Image content returned
+      content:
+        image/*:
+          schema:
+            type: string
+            format: binary
+    400:
+      description: URL parameter missing or invalid S3 URL
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message:
+                type: string
+                example: URL parameter is required
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

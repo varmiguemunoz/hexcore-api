@@ -1,0 +1,127 @@
+patch:
+  tags: [Cases]
+  summary: Update case financial section
+  description: >
+    Updates settlement and billing fields for a case.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            totalBilled:
+              type: number
+              nullable: true
+            amountAgreed:
+              type: number
+              nullable: true
+            amountPaid:
+              type: number
+              nullable: true
+            outstandingBalance:
+              type: number
+              nullable: true
+            lienType:
+              type: string
+              nullable: true
+            lienStatus:
+              type: string
+              nullable: true
+            expectedSettlement:
+              type: number
+              nullable: true
+            settlementDate:
+              type: string
+              format: date
+              nullable: true
+            paymentStatus:
+              type: string
+              enum: [pending, partial, paid, overdue]
+            expectedPayment:
+              type: number
+              nullable: true
+            paymentReceived:
+              type: number
+              nullable: true
+            paymentDate:
+              type: string
+              format: date
+              nullable: true
+            paymentNotes:
+              type: string
+              maxLength: 1000
+              nullable: true
+            legalNotes:
+              type: string
+              maxLength: 2000
+              nullable: true
+            attorneyContact:
+              type: string
+              maxLength: 255
+              nullable: true
+            referralStatus:
+              type: string
+              nullable: true
+            referralAgreement:
+              type: string
+              nullable: true
+  responses:
+    200:
+      description: Case financial information updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case financial information updated successfully
+                  data:
+                    type: object
+                    properties:
+                      case:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          caseNumber:
+                            type: string
+                          totalBilled:
+                            type: string
+                            nullable: true
+                          amountAgreed:
+                            type: string
+                            nullable: true
+                          amountPaid:
+                            type: string
+                            nullable: true
+                          outstandingBalance:
+                            type: string
+                            nullable: true
+                          paymentStatus:
+                            type: string
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

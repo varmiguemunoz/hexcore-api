@@ -1,0 +1,93 @@
+post:
+  tags: [Email Audit]
+  summary: Paubox webhook receiver
+  description: >
+    Receives delivery and engagement event callbacks from Paubox (not called by
+    frontend clients). Authentication is a shared secret embedded in the URL
+    path, validated against a value stored in AWS Secrets Manager — there is
+    no bearer token or request header involved.
+
+
+    The endpoint always responds `200 OK` once the secret matches, even if
+    internal processing of the event fails (errors are logged, not surfaced),
+    so that Paubox does not retry indefinitely. A `401` is returned only when
+    the secret itself does not match.
+  parameters:
+    - in: path
+      name: secret
+      required: true
+      schema:
+        type: string
+      description: >
+        Shared webhook secret configured in Paubox and stored in AWS Secrets
+        Manager (`PAUBOX_WEBHOOK_SECRET_NAME`). Acts as the sole authentication
+        mechanism for this endpoint.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [event_name, payload]
+          properties:
+            event_name:
+              type: string
+              enum:
+                - api_mail_log_delivered
+                - api_mail_log_temporary_failure
+                - api_mail_log_permanent_failure
+                - api_mail_log_opened
+              description: Paubox event type.
+            payload:
+              type: object
+              required: [source_tracking_id]
+              properties:
+                source_tracking_id:
+                  type: string
+                  description: Tracking ID returned when the email was originally sent.
+                  example: "f3b1c2e4-1234-4abc-9def-0123456789ab"
+                time:
+                  type: string
+                  format: date-time
+                  description: Timestamp of the event, used as `openedAt` for open events.
+        examples:
+          delivered:
+            summary: Delivered
+            value:
+              event_name: api_mail_log_delivered
+              payload:
+                source_tracking_id: "f3b1c2e4-1234-4abc-9def-0123456789ab"
+                time: "2026-06-29T10:15:00Z"
+          temporaryFailure:
+            summary: Temporary failure (soft bounce)
+            value:
+              event_name: api_mail_log_temporary_failure
+              payload:
+                source_tracking_id: "f3b1c2e4-1234-4abc-9def-0123456789ab"
+                time: "2026-06-29T10:15:00Z"
+          permanentFailure:
+            summary: Permanent failure (hard bounce)
+            value:
+              event_name: api_mail_log_permanent_failure
+              payload:
+                source_tracking_id: "f3b1c2e4-1234-4abc-9def-0123456789ab"
+                time: "2026-06-29T10:15:00Z"
+          opened:
+            summary: Opened
+            value:
+              event_name: api_mail_log_opened
+              payload:
+                source_tracking_id: "f3b1c2e4-1234-4abc-9def-0123456789ab"
+                time: "2026-06-29T10:20:00Z"
+  responses:
+    '200':
+      description: >
+        Event accepted. Returned whenever the secret is valid, regardless of
+        whether the event was recognized or processing succeeded internally.
+      content:
+        text/plain:
+          schema:
+            type: string
+            example: "OK"
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'

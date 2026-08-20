@@ -1,0 +1,88 @@
+post:
+  tags: [Leads]
+  summary: Convert lead to case
+  description: >
+    Converts an existing lead into a case. Creates a new case record linked to
+    the lead's patient, assigns a generated case number, and marks the lead as converted.
+    All fields are optional — if omitted, values are inherited from the lead record.
+    The lead must not already be in converted status.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID to convert
+  requestBody:
+    required: false
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            caseType:
+              type: string
+              maxLength: 100
+              nullable: true
+              description: Overrides the lead's caseType. Falls back to the lead's caseType if omitted.
+              example: Personal Injury
+            incidentDate:
+              type: string
+              format: date
+              nullable: true
+              description: Overrides the lead's dateOfIncident. Falls back to the lead's dateOfIncident if omitted.
+              example: "2024-01-15"
+            incidentDescription:
+              type: string
+              maxLength: 2000
+              nullable: true
+              description: Used as caseDescription. Falls back to the lead's incidentDescription if omitted.
+              example: Rear-end collision at intersection of Main St and 5th Ave
+  responses:
+    201:
+      description: Lead converted to case successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lead converted to case successfully
+                  data:
+                    type: object
+                    properties:
+                      case:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          caseNumber:
+                            type: string
+                            example: "CB-2025-0001"
+                          statusId:
+                            type: integer
+                          createdAt:
+                            type: string
+                            format: date-time
+                      lead:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          convertedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

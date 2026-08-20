@@ -1,0 +1,89 @@
+post:
+  tags: [Cases]
+  summary: Approve a lien negotiation
+  description: >
+    Approves a `pending` lien negotiation by recording the agreed `finalAmount`.
+    Blocked when the settlement percentage (`finalAmount / originalAmount * 100`)
+    falls below the organization's `lienMinSettlementPercent` guardrail
+    (default 60%, i.e. settlements must pay out at least 60% of the original lien;
+    equivalently, reductions are capped at 40%). Requires `approve_lien_reductions`
+    permission, which is seeded onto the owner role.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+    - in: path
+      name: negotiationId
+      required: true
+      schema:
+        type: integer
+      description: Lien Negotiation ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [finalAmount]
+          properties:
+            finalAmount:
+              type: number
+              description: Final agreed settlement amount. Must satisfy the org min settlement guardrail.
+              example: 8500.00
+  responses:
+    200:
+      description: Lien negotiation approved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lien negotiation approved successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      status:
+                        type: string
+                        example: approved
+                      originalAmount:
+                        type: number
+                      finalAmount:
+                        type: number
+                      settlementPercent:
+                        type: number
+                        description: >
+                          Settlement percentage = (finalAmount / originalAmount) * 100.
+                          A lower value means a larger reduction. Not persisted;
+                          derived on each approval response.
+                        example: 85.00
+                      approvedBy:
+                        type: integer
+                      approvedAt:
+                        type: string
+                        format: date-time
+    400:
+      description: >
+        Approval blocked. Either the negotiation is not pending, or the settlement
+        falls below the configured guardrail (`LIEN_SETTLEMENT_BELOW_THRESHOLD`).
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

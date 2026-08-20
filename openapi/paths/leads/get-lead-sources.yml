@@ -1,0 +1,59 @@
+get:
+  tags: [Leads]
+  summary: Get lead sources
+  description: >
+    Returns the static list of available lead source options for dropdown selections,
+    a flag indicating whether this would be the organization's first lead, and the
+    admin account details when `isFirstLead` is true (used to pre-fill the assignedTo field).
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Lead sources retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      sources:
+                        type: array
+                        description: Static list of source options for dropdown display.
+                        items:
+                          type: object
+                          properties:
+                            value:
+                              type: string
+                              example: Website
+                            label:
+                              type: string
+                              example: Website
+                      isFirstLead:
+                        type: boolean
+                        description: True if the organization has no leads yet.
+                        example: false
+                      adminAccount:
+                        nullable: true
+                        description: >
+                          Present only when isFirstLead is true.
+                          Contains the organization owner's details for pre-filling the assignedTo field.
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                            example: John Doe
+                          email:
+                            type: string
+                            format: email
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

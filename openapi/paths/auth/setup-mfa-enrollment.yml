@@ -1,0 +1,88 @@
+get:
+  tags: [Auth]
+  summary: Setup MFA Enrollment
+  description: >
+    Called during the MFA enrollment flow for users who have not yet enrolled.
+    Requires the `tempToken` received from the login response when
+    `mfaEnrollmentRequired: true` was returned.
+
+    Returns a QR code data URL and the raw TOTP secret. The QR code should be
+    displayed once so the user can scan it with their authenticator app
+    (Google Authenticator, Authy, etc.). **Do not persist the raw secret on the
+    frontend** — it is shown once for display purposes only.
+
+    The `tempToken` expires in **15 minutes**.
+  parameters:
+    - in: query
+      name: tempToken
+      required: true
+      schema:
+        type: string
+      description: Temporary enrollment token received from the login response.
+      example: "550e8400-e29b-41d4-a716-446655440000"
+  responses:
+    200:
+      description: TOTP setup data ready.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      qrCodeUrl:
+                        type: string
+                        description: >
+                          Base64-encoded QR code data URL in PNG format.
+                          Render directly as an `<img>` src.
+                        example: "data:image/png;base64,iVBORw0KGgo..."
+                      secret:
+                        type: string
+                        description: >
+                          Raw TOTP secret (Base32). Display once as a manual
+                          entry fallback for users who cannot scan the QR code.
+                        example: "JBSWY3DPEHPK3PXP"
+                      issuer:
+                        type: string
+                        example: "hexcore"
+                      accountName:
+                        type: string
+                        description: The user's email address shown in the authenticator app.
+                        example: "user@example.com"
+    401:
+      description: Temp token expired or invalid.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: INVALID_MFA_TOKEN
+              message:
+                type: string
+                example: "MFA session has expired or is invalid. Please log in again."
+    409:
+      description: User is already enrolled in MFA.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: MFA_ALREADY_ENROLLED
+              message:
+                type: string
+                example: "MFA is already enrolled for this account."
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

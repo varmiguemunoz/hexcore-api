@@ -1,0 +1,47 @@
+get:
+  tags: [Users]
+  summary: Verify email magic link OTP
+  description: >
+    Verifies the OTP sent via magic link email. On success marks the user
+    as verified, creates a Redis session (2-hour expiry), and returns a JWT
+    auth token.
+  parameters:
+    - in: query
+      name: email
+      required: true
+      schema:
+        type: string
+        format: email
+        maxLength: 100
+      description: User email address
+    - in: query
+      name: otp
+      required: true
+      schema:
+        type: number
+      description: OTP code received by email
+  responses:
+    200:
+      description: OTP verified successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: OTP verified successfully!
+                  authToken:
+                    type: string
+                    description: JWT authentication token
+                    example: eyJhbGciOiJIUzI1NiIs...
+    422:
+      description: Invalid OTP or email
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/ApiResponse.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

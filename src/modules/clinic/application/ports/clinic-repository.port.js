@@ -1,0 +1,22 @@
+export const CLINIC_REPOSITORY_PORT_METHODS = Object.freeze([
+  'findClinics',
+  'findClinicHierarchyById',
+  'findClinicById',
+  'findClinicByEmail',
+  'findClinicByPhone',
+  'findPartnerByEmail',
+  'findPartnerByPhone',
+  'findClinicByEmailExcluding',
+  'findClinicByLocationAndName',
+  'findClinicByEmailIlike',
+  'findClinicProvider',
+  'createClinic',
+  'updateClinic',
+  'updateClinicProvider',
+  'deleteClinic',
+  'replaceClinicMedicalPracticeAreas',
+  'createLinkedContact',
+  'updateLinkedContact',
+  'deleteLinkedContact',
+  'createActivity'
+]);

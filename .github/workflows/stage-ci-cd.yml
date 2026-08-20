@@ -1,0 +1,85 @@
+name: STAGE Pipeline (Build + Deploy + Security Scan)
+run-name: STAGE Pipeline - ${{ github.ref_name }} @ ${{ github.sha }}
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Git ref to deploy (branch, tag, or commit SHA)'
+        required: false
+        default: main
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+
+concurrency:
+  group: stage-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-scan:
+    name: Security Scan
+    uses: ScyllaOps/actions/.github/workflows/scan.yml@v1
+    with:
+      ref: ${{ inputs.ref }}
+      artifact_name_prefix: codeql-sarif-stage
+
+  build_push_stage:
+    name: Build and Push
+    needs: code-scan
+    uses: ScyllaOps/actions/.github/workflows/build.yml@v1
+    with:
+      deployment_environment: Staging
+      ref: ${{ inputs.ref }}
+      docker_context: .
+      aws_region: ${{ vars.AWS_DEFAULT_REGION }}
+      aws_account_id: ${{ vars.AWS_ACCOUNT_ID }}
+      ecr_repository_name: ${{ vars.ECR_REPOSITORY_NAME }}
+      image_tag_prefix: stage
+    secrets:
+      AWS_OIDC_ROLE_ARN: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+
+  deploy-stage:
+    name: Deploy
+    needs: build_push_stage
+    uses: ScyllaOps/actions/.github/workflows/deploy-backend.yml@v1
+    with:
+      deployment_environment: Staging
+      ref: ${{ inputs.ref }}
+      task_definition_template: aws/hexcore-task-def.json
+      container_name: ${{ vars.PROJECT_NAME }}-${{ vars.APPLICATION }}
+      image_uri: ${{ needs.build_push_stage.outputs.image_uri }}
+      aws_region: ${{ vars.AWS_DEFAULT_REGION }}
+      aws_account_id: ${{ vars.AWS_ACCOUNT_ID }}
+      ecs_cluster_name: ${{ vars.ECS_CLUSTER_NAME }}
+      ecs_service_name: ${{ vars.ECS_SERVICE_NAME }}
+      project_name: ${{ vars.PROJECT_NAME }}
+      jwt_secret: ${{ vars.JWT_SECRET }}
+      # healthcheck_url omitted to keep it optional
+    secrets:
+      AWS_OIDC_ROLE_ARN: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+      DATABASE_SECRET_NAME: ${{ secrets.DATABASE_SECRET_NAME }}
+
+  notify:
+    name: Notify Google Chat
+    if: always()
+    needs:
+      - code-scan
+      - build_push_stage
+      - deploy-stage
+    uses: ScyllaOps/actions/.github/workflows/notify.yml@v1
+    with:
+      environment: Staging
+      pipeline_name: STAGE Pipeline
+      scan_status: ${{ needs.code-scan.result }}
+      build_status: ${{ needs.build_push_stage.result }}
+      deploy_status: ${{ needs.deploy-stage.result }}
+      mention_on_failure: true
+    secrets:
+      GOOGLE_CHAT_WEBHOOK_URL: ${{ secrets.GOOGLE_CHAT_WEBHOOK_URL_STAGE }}

@@ -1,0 +1,108 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 1
+  organizationId:
+    type: integer
+    example: 42
+  status:
+    type: string
+    enum:
+      - DRAFT
+      - SUBMITTING
+      - PENDING_BRAND_APPROVAL
+      - ACTIVE
+      - FAILED
+      - CAMPAIGN_FAILED
+    example: PENDING_BRAND_APPROVAL
+    description: >
+      Lifecycle status of the A2P 10DLC registration.
+      `SUBMITTING` — registration is in progress.
+      `PENDING_BRAND_APPROVAL` — brand submitted to TCR, awaiting approval.
+      `ACTIVE` — campaign registered and phone number assigned.
+      `FAILED` — registration failed during Twilio submission.
+      `CAMPAIGN_FAILED` — brand approved but campaign registration failed.
+  customerProfileSid:
+    type: string
+    nullable: true
+    example: "BUxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Secondary Customer Profile SID.
+  trustProductSid:
+    type: string
+    nullable: true
+    example: "BUxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio A2P Trust Product SID.
+  endUserBizInfoSid:
+    type: string
+    nullable: true
+    example: "ITxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio EndUser SID for business information.
+  endUserAuthRepSid:
+    type: string
+    nullable: true
+    example: "ITxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio EndUser SID for authorized representative.
+  addressSid:
+    type: string
+    nullable: true
+    example: "ADxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Address SID.
+  supportingDocSid:
+    type: string
+    nullable: true
+    example: "RDxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Supporting Document SID (address proof).
+  trustProductEndUserSid:
+    type: string
+    nullable: true
+    example: "ITxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio EndUser SID for US A2P Messaging Profile.
+  brandSid:
+    type: string
+    nullable: true
+    example: "BNxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Brand Registration SID.
+  brandStatus:
+    type: string
+    nullable: true
+    enum: [PENDING, APPROVED, FAILED, IN_REVIEW, null]
+    example: PENDING
+    description: Brand registration status as returned by Twilio TCR.
+  messagingServiceSid:
+    type: string
+    nullable: true
+    example: "MGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Messaging Service SID.
+  campaignSid:
+    type: string
+    nullable: true
+    example: "QExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Campaign (UsAppToPerson) SID.
+  phoneNumberSid:
+    type: string
+    nullable: true
+    example: "PNxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    description: Twilio Phone Number SID for the purchased number.
+  phoneNumber:
+    type: string
+    nullable: true
+    example: "+13125550100"
+    description: E.164-formatted phone number assigned to this registration.
+  errorMessage:
+    type: string
+    nullable: true
+    description: Last error message when status is FAILED or CAMPAIGN_FAILED.
+  isMock:
+    type: boolean
+    description: >
+      Whether this is a mock registration (created via `POST /a2p/mock/register`).
+      Mock registrations incur no Twilio fees, cannot send real SMS, and are
+      excluded from background status-sync. Always `false` for real registrations.
+    example: false
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time

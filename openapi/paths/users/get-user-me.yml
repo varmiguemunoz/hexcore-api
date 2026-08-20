@@ -1,0 +1,32 @@
+get:
+  tags: [Users]
+  summary: Get current user
+  description: >
+    Returns the current user Information.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: User fetched successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: User fetched successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      description: Login required — no active session found
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/ApiResponse.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

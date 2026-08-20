@@ -1,0 +1,76 @@
+post:
+  tags: [Leads]
+  summary: Create quick referral source
+  description: >
+    Creates a new referral source quickly during the lead creation flow.
+    Supports Law Firm and Medical Clinic types.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [contactName, type, companyName]
+          properties:
+            contactName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: Dr. Smith
+            type:
+              type: string
+              enum: [Law Firm, Medical Clinic]
+              example: Law Firm
+            companyName:
+              type: string
+              minLength: 2
+              maxLength: 255
+              example: Smith & Associates
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+              example: "+1-555-987-6543"
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              example: contact@smithlaw.com
+            specialty:
+              type: string
+              maxLength: 500
+              example: Personal Injury
+  responses:
+    201:
+      description: Referral source created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Referral source created successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      contactName:
+                        type: string
+                      type:
+                        type: string
+                      companyName:
+                        type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

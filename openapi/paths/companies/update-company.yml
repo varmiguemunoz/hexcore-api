@@ -1,0 +1,127 @@
+patch:
+  tags: [Companies]
+  summary: Update existing company
+  description: >
+    Updates an existing company. Only provided fields are updated.
+    Non-admin users trigger an update notification.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Company ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            companyName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            companyType:
+              type: string
+            website:
+              type: string
+              format: uri
+              maxLength: 255
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+            email:
+              type: string
+              format: email
+              maxLength: 255
+            address:
+              type: string
+              maxLength: 255
+            city:
+              type: string
+              maxLength: 100
+            state:
+              type: string
+              maxLength: 50
+            zipCode:
+              type: string
+              maxLength: 10
+            contactPersonName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            contactPersonTitle:
+              type: string
+              maxLength: 100
+            contactPersonEmail:
+              type: string
+              format: email
+              maxLength: 255
+            contactPersonPhone:
+              type: string
+              minLength: 10
+              maxLength: 20
+            specialties:
+              type: string
+              maxLength: 1000
+            practiceAreas:
+              type: string
+              maxLength: 1000
+            establishedYear:
+              type: integer
+              minimum: 1800
+            employeeCount:
+              type: string
+              enum: ["1-10", "11-50", "51-200", "201-500", "500+"]
+            accountOwner:
+              type: integer
+            partnershipStatus:
+              type: string
+              enum: [active, inactive, pending, suspended]
+            partnershipStartDate:
+              type: string
+              format: date
+            referralAgreement:
+              type: boolean
+            commissionRate:
+              type: number
+              minimum: 0
+              maximum: 100
+            paymentTerms:
+              type: string
+              maxLength: 500
+            contractDetails:
+              type: string
+              maxLength: 2000
+            notes:
+              type: string
+              maxLength: 2000
+            tags:
+              type: string
+              maxLength: 500
+  responses:
+    200:
+      description: Company updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Company updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

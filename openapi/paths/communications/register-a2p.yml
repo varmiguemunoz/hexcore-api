@@ -1,0 +1,317 @@
+post:
+  tags: [Communications A2P]
+  summary: Start A2P 10DLC registration
+  description: >
+    Submits the full A2P 10DLC registration wizard to Twilio. This is a multi-step
+    process that provisions:
+
+    1. **Secondary Customer Profile** — business identity and authorized representative
+    2. **A2P Trust Product** — links the customer profile to the A2P policy
+    3. **Brand Registration** — registers the brand with TCR (The Campaign Registry)
+    4. **Messaging Service** — creates a Twilio Messaging Service for the organization
+    5. **Campaign (UsAppToPerson)** — registers the use case and message samples with TCR
+    6. **Phone Number** — purchases and assigns the selected phone number
+
+    The process is idempotent per step: if a step was completed in a previous attempt
+    (after a FAILED registration), it resumes from where it left off.
+
+    Poll `GET /a2p/registration` to check brand approval status. When the brand is
+    `APPROVED`, the campaign is automatically registered and the status transitions to `ACTIVE`.
+
+    **Prerequisite:** The organization must have an EIN (`profileNeeds.hasEin: true`).
+    Sole proprietors are not supported by this registration flow.
+
+    Requires the `manage_a2p_registration` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - profileNeeds
+            - business
+            - address
+            - authorizedRep
+            - campaign
+            - phoneNumber
+          properties:
+            profileNeeds:
+              type: object
+              required: [hasEin]
+              properties:
+                hasEin:
+                  type: boolean
+                  description: Must be `true`. Sole proprietors (no EIN) are not supported.
+                  example: true
+            business:
+              type: object
+              required: [legalName, ein, type, companyType, industry, email]
+              properties:
+                legalName:
+                  type: string
+                  maxLength: 100
+                  description: Full legal name of the business as registered with the IRS.
+                  example: "Sunrise Legal Group LLC"
+                ein:
+                  type: string
+                  maxLength: 20
+                  description: Employer Identification Number (EIN / Tax ID).
+                  example: "12-3456789"
+                type:
+                  type: string
+                  enum:
+                    - Sole Proprietorship
+                    - Partnership
+                    - LLC
+                    - Co-operative
+                    - Non-profit Corporation
+                    - Corporation
+                  example: "LLC"
+                companyType:
+                  type: string
+                  enum: [private, public]
+                  example: private
+                industry:
+                  type: string
+                  maxLength: 50
+                  description: Industry vertical (Twilio-accepted value).
+                  example: "HEALTHCARE"
+                website:
+                  type: string
+                  format: uri
+                  description: Public website URL. Optional but recommended.
+                  example: "https://sunriselegal.com"
+                email:
+                  type: string
+                  format: email
+                  description: Business contact email.
+                  example: "compliance@sunriselegal.com"
+            address:
+              type: object
+              required: [street, city, state, zipCode]
+              properties:
+                street:
+                  type: string
+                  maxLength: 200
+                  example: "123 Main St Suite 400"
+                city:
+                  type: string
+                  maxLength: 100
+                  example: "Chicago"
+                state:
+                  type: string
+                  maxLength: 50
+                  example: "IL"
+                zipCode:
+                  type: string
+                  maxLength: 10
+                  example: "60601"
+                country:
+                  type: string
+                  maxLength: 2
+                  default: US
+                  example: "US"
+            authorizedRep:
+              type: object
+              required: [firstName, lastName, email, phone, title, jobPosition]
+              description: Person legally authorized to register the brand with TCR.
+              properties:
+                firstName:
+                  type: string
+                  maxLength: 50
+                  example: "James"
+                lastName:
+                  type: string
+                  maxLength: 50
+                  example: "Rivera"
+                email:
+                  type: string
+                  format: email
+                  example: "jrivera@sunriselegal.com"
+                phone:
+                  type: string
+                  maxLength: 20
+                  example: "+13125550199"
+                title:
+                  type: string
+                  maxLength: 100
+                  example: "Chief Executive Officer"
+                jobPosition:
+                  type: string
+                  enum:
+                    - CEO
+                    - CFO
+                    - General Counsel
+                    - SVP
+                    - VP
+                    - GM
+                    - Director
+                    - Compliance
+                    - Regulatory Affairs
+                  example: CEO
+            campaign:
+              type: object
+              required: [useCase, description, messageFlow, messageSamples]
+              description: Campaign details submitted to TCR for use-case registration.
+              properties:
+                useCase:
+                  type: string
+                  maxLength: 50
+                  description: Twilio/TCR use case code (e.g. `MIXED`, `CUSTOMER_CARE`).
+                  example: "MIXED"
+                description:
+                  type: string
+                  maxLength: 4096
+                  description: Description of how the phone number will be used to message customers.
+                  example: "We send appointment reminders, case status updates, and intake notifications to our patients."
+                messageFlow:
+                  type: string
+                  maxLength: 4096
+                  description: How customers opt in to receive messages (consent flow description).
+                  example: "Patients provide their phone number during intake and check a consent box on our intake form."
+                messageSamples:
+                  type: array
+                  minItems: 1
+                  maxItems: 5
+                  items:
+                    type: string
+                    maxLength: 1024
+                  description: 1–5 sample messages that will be sent. Required by TCR.
+                  example:
+                    - "Hi {{firstName}}, your appointment is confirmed for {{date}} at {{time}}. Reply STOP to opt out."
+                    - "Your case status has been updated. Log in to hexcore to view the latest details."
+                hasEmbeddedLinks:
+                  type: boolean
+                  default: false
+                  description: Whether messages will contain embedded URLs.
+                  example: true
+                hasEmbeddedPhone:
+                  type: boolean
+                  default: false
+                  description: Whether messages will contain embedded phone numbers.
+                  example: false
+                optInKeywords:
+                  type: array
+                  items:
+                    type: string
+                    maxLength: 255
+                  description: Keywords that trigger opt-in (e.g. `START`).
+                  example: ["START", "YES"]
+                optOutKeywords:
+                  type: array
+                  items:
+                    type: string
+                    maxLength: 255
+                  description: Keywords that trigger opt-out (e.g. `STOP`).
+                  example: ["STOP", "UNSUBSCRIBE"]
+                helpKeywords:
+                  type: array
+                  items:
+                    type: string
+                    maxLength: 255
+                  description: Keywords that trigger the help message (e.g. `HELP`).
+                  example: ["HELP"]
+                optInMessage:
+                  type: string
+                  maxLength: 1024
+                  description: Auto-reply message sent when a contact opts in.
+                  example: "You are now subscribed to updates from Sunrise Legal Group. Reply STOP to unsubscribe."
+                optOutMessage:
+                  type: string
+                  maxLength: 1024
+                  description: Auto-reply message sent when a contact opts out.
+                  example: "You have been unsubscribed. You will no longer receive messages from us."
+                helpMessage:
+                  type: string
+                  maxLength: 1024
+                  description: Auto-reply message sent when a contact texts HELP.
+                  example: "For help, contact us at (312) 555-0100 or support@sunriselegal.com."
+            phoneNumber:
+              type: object
+              required: [number]
+              description: The phone number to purchase and assign to this registration.
+              properties:
+                number:
+                  type: string
+                  pattern: '^\+1\d{10}$'
+                  description: E.164-formatted US phone number from the available numbers list.
+                  example: "+13125550100"
+        example:
+          profileNeeds:
+            hasEin: true
+          business:
+            legalName: "Sunrise Legal Group LLC"
+            ein: "12-3456789"
+            type: "LLC"
+            companyType: private
+            industry: "HEALTHCARE"
+            website: "https://sunriselegal.com"
+            email: "compliance@sunriselegal.com"
+          address:
+            street: "123 Main St Suite 400"
+            city: "Chicago"
+            state: "IL"
+            zipCode: "60601"
+            country: "US"
+          authorizedRep:
+            firstName: "James"
+            lastName: "Rivera"
+            email: "jrivera@sunriselegal.com"
+            phone: "+13125550199"
+            title: "Chief Executive Officer"
+            jobPosition: "CEO"
+          campaign:
+            useCase: "MIXED"
+            description: "We send appointment reminders and case status updates to our patients."
+            messageFlow: "Patients provide consent during intake via our web form."
+            messageSamples:
+              - "Hi {{firstName}}, your appointment is confirmed. Reply STOP to opt out."
+              - "Your case status has been updated. Log in to view details."
+            hasEmbeddedLinks: true
+            hasEmbeddedPhone: false
+            optInKeywords: ["START"]
+            optOutKeywords: ["STOP"]
+            helpKeywords: ["HELP"]
+            optOutMessage: "You have been unsubscribed."
+            helpMessage: "Call us at (312) 555-0100 for assistance."
+          phoneNumber:
+            number: "+13125550100"
+  responses:
+    '201':
+      description: A2P registration started successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    $ref: '../../components/schemas/A2pRegistration.yaml'
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '409':
+      description: >
+        Registration already in progress or active.
+        Check `GET /a2p/registration` to see the current status.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: "A2P registration already exists with status: PENDING_BRAND_APPROVAL"
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

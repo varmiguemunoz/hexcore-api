@@ -1,0 +1,355 @@
+get:
+  tags: [Scheduling]
+  summary: Get appointment providers
+  description: Returns active clinics/providers available for scheduling.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Providers retrieved successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: "Providers retrieved successfully"
+              data:
+                type: object
+                properties:
+                  providers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        name:
+                          type: string
+                          maxLength: 255
+                          example: "Dr. John Doe"
+                        phone:
+                          type: string
+                          maxLength: 50
+                          nullable: true
+                        email:
+                          type: string
+                          format: email
+                          maxLength: 255
+                          nullable: true
+                        role:
+                          type: string
+                          maxLength: 100
+                          nullable: true
+                          example: "Doctor"
+                        specialty:
+                          type: string
+                          maxLength: 255
+                          nullable: true
+                          example: "Cardiology"
+                        clinicLocationId:
+                          type: integer
+                          nullable: true
+                          example: 3
+                        clinicLocation:
+                          type: object
+                          nullable: true
+                          properties:
+                            id:
+                              type: integer
+                            name:
+                              type: string
+                            address:
+                              type: string
+                            phone:
+                              type: string
+                              nullable: true
+                            email:
+                              type: string
+                              nullable: true
+                            active:
+                              type: boolean
+                        calendarColor:
+                          type: string
+                          pattern: '^#([0-9A-Fa-f]{6})$'
+                          example: "#4ECDC4"
+                        active:
+                          type: boolean
+                          example: true
+                        businessHours:
+                          type: object
+                          properties:
+                            monday:
+                              type: array
+                              items:
+                                type: object
+                                required: [from, to, isOpen]
+                                properties:
+                                  from:
+                                    type: string
+                                    pattern: '^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$'
+                                    example: "09:00 AM"
+                                  to:
+                                    type: string
+                                    pattern: '^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$'
+                                    example: "05:00 PM"
+                                  isOpen:
+                                    type: boolean
+                            tuesday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            wednesday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            thursday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            friday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            saturday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                            sunday:
+                              type: array
+                              items:
+                                $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Scheduling]
+  summary: Create provider
+  description: Create a new provider with optional business hours and clinic location association.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - name
+          properties:
+            name:
+              type: string
+              maxLength: 255
+              example: "Dr. John Doe"
+            phone:
+              type: string
+              maxLength: 50
+              nullable: true
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            role:
+              type: string
+              maxLength: 100
+              nullable: true
+              example: "Doctor"
+            specialty:
+              type: string
+              maxLength: 255
+              nullable: true
+              example: "Cardiology"
+            clinicLocationId:
+              type: integer
+              nullable: true
+              description: ID of an active clinic location in the same organization
+              example: 3
+            calendarColor:
+              type: string
+              pattern: '^#([0-9A-Fa-f]{6})$'
+              default: "#4ECDC4"
+            active:
+              type: boolean
+              default: true
+            businessHours:
+              type: object
+              properties:
+                monday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                tuesday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                wednesday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                thursday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                friday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                saturday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                sunday:
+                  type: array
+                  items:
+                    $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+        example:
+          name: "Dr. John Doe"
+          phone: "+91-9876543210"
+          email: "doctor@example.com"
+          role: "Doctor"
+          specialty: "Cardiology"
+          clinicLocationId: 3
+          calendarColor: "#4ECDC4"
+          active: true
+          businessHours:
+            monday:
+              - from: "09:00 AM"
+                to: "05:00 PM"
+                isOpen: true
+            tuesday: []
+            wednesday: []
+            thursday: []
+            friday: []
+            saturday: []
+            sunday: []
+  responses:
+    201:
+      description: Provider created successfully
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: "Provider created successfully"
+              data:
+                type: object
+                properties:
+                  provider:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      name:
+                        type: string
+                      phone:
+                        type: string
+                        nullable: true
+                      email:
+                        type: string
+                        nullable: true
+                      role:
+                        type: string
+                      specialty:
+                        type: string
+                      clinicLocationId:
+                        type: integer
+                        nullable: true
+                      clinicLocation:
+                        type: object
+                        nullable: true
+                        properties:
+                          id:
+                            type: integer
+                          name:
+                            type: string
+                          address:
+                            type: string
+                          phone:
+                            type: string
+                            nullable: true
+                          email:
+                            type: string
+                            nullable: true
+                          active:
+                            type: boolean
+                      calendarColor:
+                        type: string
+                      active:
+                        type: boolean
+                      businessHours:
+                        type: object
+                        properties:
+                          monday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                          tuesday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                          wednesday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                          thursday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                          friday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                          saturday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                          sunday:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/BusinessHourSlotInline.yaml'
+                      createdAt:
+                        type: string
+                        format: date-time
+                      updatedAt:
+                        type: string
+                        format: date-time
+    404:
+      description: Clinic location not found
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Clinic location not found"
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

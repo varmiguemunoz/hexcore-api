@@ -1,0 +1,296 @@
+get:
+  tags: [Scheduling]
+  summary: Get appointments
+  description: Returns paginated appointments for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: page
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+    - in: query
+      name: date
+      schema:
+        type: string
+        format: date
+    - in: query
+      name: providerId
+      schema:
+        type: integer
+    - in: query
+      name: status
+      schema:
+        type: string
+        enum: [scheduled, confirmed, completed, cancelled, no_show]
+    - in: query
+      name: search
+      schema:
+        type: string
+  responses:
+    200:
+      description: Appointments retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      page:
+                        type: integer
+                      limit:
+                        type: integer
+                      appointments:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            patientId:
+                              type: integer
+                            caseId:
+                              type: integer
+                              nullable: true
+                            leadId:
+                              type: integer
+                              nullable: true
+                            providerId:
+                              type: integer
+                            clinicLocationId:
+                              type: integer
+                              nullable: true
+                            appointmentTypeId:
+                              type: integer
+                            appointmentDate:
+                              type: string
+                              format: date
+                            startTime:
+                              type: string
+                            endTime:
+                              type: string
+                            status:
+                              type: string
+                            notes:
+                              type: string
+                              nullable: true
+                            patient:
+                              type: object
+                              nullable: true
+                              properties:
+                                id:
+                                  type: integer
+                                firstName:
+                                  type: string
+                                lastName:
+                                  type: string
+                                phone:
+                                  type: string
+                                  nullable: true
+                                email:
+                                  type: string
+                                  format: email
+                                  nullable: true
+                            provider:
+                              type: object
+                              nullable: true
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                  nullable: true
+                                providerName:
+                                  type: string
+                                  nullable: true
+                                role:
+                                  type: string
+                                  nullable: true
+                                specialty:
+                                  type: string
+                                  nullable: true
+                                phone:
+                                  type: string
+                                  nullable: true
+                                calendarColor:
+                                  type: string
+                                  nullable: true
+                            clinicLocation:
+                              type: object
+                              nullable: true
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                address:
+                                  type: string
+                                phone:
+                                  type: string
+                                  nullable: true
+                                email:
+                                  type: string
+                                  format: email
+                                  nullable: true
+                            appointmentType:
+                              type: object
+                              nullable: true
+                              properties:
+                                id:
+                                  type: integer
+                                name:
+                                  type: string
+                                code:
+                                  type: string
+                                color:
+                                  type: string
+                                  nullable: true
+                                duration:
+                                  type: string
+                                  nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+post:
+  tags: [Scheduling]
+  summary: Create appointment
+  description: Creates a new appointment and validates provider time conflicts.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required:
+            - patientId
+            - providerId
+            - appointmentType
+            - appointmentDate
+            - startTime
+            - endTime
+          properties:
+            patientId:
+              type: integer
+            caseId:
+              type: integer
+              nullable: true
+            leadId:
+              type: integer
+              nullable: true
+            providerId:
+              type: integer
+            clinicLocationId:
+              type: integer
+              nullable: true
+            appointmentType:
+              type: integer
+              description: ID of appointment type from scheduling catalog.
+            appointmentDate:
+              type: string
+              format: date
+            startTime:
+              type: string
+              example: '09:30'
+            endTime:
+              type: string
+              example: '10:15'
+            notes:
+              type: string
+              maxLength: 2000
+              nullable: true
+  responses:
+    201:
+      description: Appointment created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Appointment created successfully
+                  data:
+                    type: object
+                    properties:
+                      appointment:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          patientId:
+                            type: integer
+                          caseId:
+                            type: integer
+                            nullable: true
+                          leadId:
+                            type: integer
+                            nullable: true
+                          providerId:
+                            type: integer
+                          clinicLocationId:
+                            type: integer
+                            nullable: true
+                          appointmentTypeId:
+                            type: integer
+                          appointmentType:
+                            type: object
+                            nullable: true
+                            properties:
+                              id:
+                                type: integer
+                              name:
+                                type: string
+                              code:
+                                type: string
+                              color:
+                                type: string
+                                nullable: true
+                              duration:
+                                type: string
+                                nullable: true
+                          appointmentDate:
+                            type: string
+                            format: date
+                          startTime:
+                            type: string
+                          endTime:
+                            type: string
+                          status:
+                            type: string
+                          createdAt:
+                            type: string
+                            format: date-time
+    400:
+      description: Validation or time constraints failed
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    409:
+      description: Appointment conflict for the provider schedule
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,15 @@
+-- AlterTable
+ALTER TABLE "cases" ADD COLUMN     "attorney_contact" VARCHAR(255),
+ADD COLUMN     "expected_payment" DECIMAL(12,2),
+ADD COLUMN     "expected_settlement" DECIMAL(12,2),
+ADD COLUMN     "incident_type" VARCHAR(100),
+ADD COLUMN     "law_firm_name" VARCHAR(255),
+ADD COLUMN     "lead_source" VARCHAR(255),
+ADD COLUMN     "major_or_minor_injury" VARCHAR(50),
+ADD COLUMN     "payment_date" DATE,
+ADD COLUMN     "payment_notes" TEXT,
+ADD COLUMN     "payment_received" DECIMAL(12,2),
+ADD COLUMN     "payment_status" VARCHAR(50),
+ADD COLUMN     "priority" VARCHAR(50),
+ADD COLUMN     "referral_agreement" VARCHAR(50),
+ADD COLUMN     "referral_status" VARCHAR(50);

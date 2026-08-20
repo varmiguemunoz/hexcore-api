@@ -1,0 +1,61 @@
+get:
+  tags: [Common]
+  summary: Get referral sources
+  description: >
+    Returns active referral source catalog rows for the authenticated user's
+    organization. These values populate lead and case attribution dropdowns.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Referral sources retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, organizationId, code, name, displayOrder, isSystem, active, createdAt]
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        organizationId:
+                          type: integer
+                          example: 8
+                        code:
+                          type: string
+                          example: attorney_referral
+                        name:
+                          type: string
+                          example: Attorney Referral
+                        triggersField:
+                          type: string
+                          nullable: true
+                          example: referralPartnerId
+                        displayOrder:
+                          type: integer
+                          example: 0
+                        isSystem:
+                          type: boolean
+                          example: true
+                        active:
+                          type: boolean
+                          example: true
+                        createdAt:
+                          type: string
+                          format: date-time
+                          example: '2026-05-18T10:16:27.000Z'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

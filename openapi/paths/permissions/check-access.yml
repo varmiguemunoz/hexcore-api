@@ -1,0 +1,56 @@
+get:
+  tags: [Permissions]
+  summary: Check role resource access
+  description: >
+    Checks whether a role (and optionally a user) has access to a specific resource.
+    Requires the `view_permissions` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: roleId
+      required: true
+      schema:
+        type: integer
+      description: Role ID to check
+    - in: query
+      name: userId
+      schema:
+        type: integer
+      description: Optional user ID to check
+    - in: query
+      name: resource
+      required: true
+      schema:
+        type: string
+        maxLength: 50
+      description: Resource name to check access for
+      example: leads
+  responses:
+    200:
+      description: Access check result
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      hasAccess:
+                        type: boolean
+                      roleId:
+                        type: integer
+                      resource:
+                        type: string
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

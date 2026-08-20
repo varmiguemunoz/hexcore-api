@@ -1,0 +1,108 @@
+post:
+  tags: [Partners]
+  summary: Bulk delete partners
+  description: >
+    Deletes multiple partners in one request using hard delete.
+    Processing is partial: valid IDs are deleted, and invalid/blocked IDs are returned in `data.failed`.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [partnerIds]
+          properties:
+            partnerIds:
+              type: array
+              minItems: 1
+              maxItems: 100
+              uniqueItems: true
+              items:
+                type: integer
+                minimum: 1
+        example:
+          partnerIds: [1, 2, 999]
+  responses:
+    200:
+      description: Bulk partner delete processed successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Bulk partner delete processed successfully
+                  data:
+                    type: object
+                    properties:
+                      summary:
+                        type: object
+                        properties:
+                          requested:
+                            type: integer
+                          deleted:
+                            type: integer
+                          failed:
+                            type: integer
+                      deletedIds:
+                        type: array
+                        items:
+                          type: integer
+                      failed:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            code:
+                              type: string
+                              example: PARTNER_NOT_FOUND
+                            reason:
+                              type: string
+          examples:
+            allDeleted:
+              summary: All IDs deleted
+              value:
+                success: true
+                message: Bulk partner delete processed successfully
+                data:
+                  summary:
+                    requested: 2
+                    deleted: 2
+                    failed: 0
+                  deletedIds: [4, 5]
+                  failed: []
+            partial:
+              summary: Partial delete with failures
+              value:
+                success: true
+                message: Bulk partner delete processed successfully
+                data:
+                  summary:
+                    requested: 3
+                    deleted: 1
+                    failed: 2
+                  deletedIds: [4]
+                  failed:
+                    - id: 999
+                      code: PARTNER_NOT_FOUND
+                      reason: Partner not found
+                    - id: 3
+                      code: PARTNER_DELETE_BLOCKED
+                      reason: Partner cannot be deleted because it is referenced by other records
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

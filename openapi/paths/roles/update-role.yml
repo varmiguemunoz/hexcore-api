@@ -1,0 +1,55 @@
+patch:
+  tags: [Roles]
+  summary: Update role
+  description: >
+    Updates an existing role. Only provided fields are updated.
+    Requires `update_role` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: roleId
+      required: true
+      schema:
+        type: integer
+      description: Role ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            name:
+              type: string
+              maxLength: 100
+            description:
+              type: string
+              maxLength: 500
+            isDefault:
+              type: integer
+              enum: [0, 1]
+  responses:
+    200:
+      description: Role updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Role updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

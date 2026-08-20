@@ -1,0 +1,63 @@
+post:
+  tags: [Scheduling]
+  summary: Check appointment conflict
+  description: Checks if a provider already has an active appointment in the given time slot.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [providerId, date, startTime, endTime]
+          properties:
+            providerId:
+              type: integer
+            date:
+              type: string
+              format: date
+            startTime:
+              type: string
+              example: '09:30'
+            endTime:
+              type: string
+              example: '10:15'
+            excludeId:
+              type: integer
+              description: Appointment ID to exclude, useful while editing.
+  responses:
+    200:
+      description: Conflict check completed
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      hasConflict:
+                        type: boolean
+                      conflict:
+                        type: object
+                        nullable: true
+                        properties:
+                          id:
+                            type: integer
+                          title:
+                            type: string
+                          startTime:
+                            type: string
+                          endTime:
+                            type: string
+    400:
+      description: Invalid conflict check payload
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,154 @@
+@baseUrl = http://localhost:3000/api/v1
+@token = your-token-here
+@leadId = 1
+
+
+### GET all leads
+GET {{baseUrl}}/leads?page=1&limit=10
+Authorization: Bearer {{token}}
+
+
+### GET all leads with filters
+GET {{baseUrl}}/leads?page=1&limit=10&status=new_lead&assignedTo=1&search=john
+Authorization: Bearer {{token}}
+
+
+### POST create lead
+POST {{baseUrl}}/leads
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "firstName": "Lead v2",
+  "lastName": "hexcore",
+  "middleName": "v2",
+  "email": "leadv2@gmail.com",
+  "phone": "(302) 327-8057",
+  "dateOfBirth": "2003-08-18",
+  "gender": "male",
+  "address": "street 30 No 77 54",
+  "state": "AL",
+  "zipCode": "09128",
+  "incidentType": "personal_injury_mva",
+  "incidentDate": "2026-04-06",
+  "incidentDescription": "Incident description here",
+  "assignedTo": 34,
+  "legalStatus": "has_attorney",
+  "referralPartnerId": null,
+  "attorneyPartnerId": null,
+  "sourceId": null
+}
+
+
+### PATCH update lead
+PATCH {{baseUrl}}/leads/{{leadId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "firstName": "Updated Name",
+  "lastName": "hexcore",
+  "phone": "(302) 327-8057",
+  "incidentDescription": "Updated incident description"
+}
+
+
+### DELETE lead (soft delete)
+DELETE {{baseUrl}}/leads/{{leadId}}
+Authorization: Bearer {{token}}
+
+
+### PATCH update lead status
+PATCH {{baseUrl}}/leads/{{leadId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "contacted",
+  "notes": "Called the patient and scheduled a meeting"
+}
+
+
+### POST convert lead to case
+POST {{baseUrl}}/leads/{{leadId}}/convert
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "caseType": "personal_injury_mva",
+  "incidentDate": "2026-04-06",
+  "incidentDescription": "Incident description for the case",
+  "priority": "medium",
+  "conversionNotes": "Lead converted after qualification"
+}
+
+
+### PATCH update lead patient section
+PATCH {{baseUrl}}/leads/{{leadId}}/patient
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "firstName": "Updated",
+  "lastName": "Patient",
+  "phone": "(302) 327-8057",
+  "dateOfBirth": "1990-05-15",
+  "gender": "male",
+  "address": "123 Main St",
+  "city": "Miami",
+  "state": "FL",
+  "zipCode": "33101"
+}
+
+
+### PATCH update lead intake section
+PATCH {{baseUrl}}/leads/{{leadId}}/intake
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "incidentType": "slip_and_fall",
+  "incidentDate": "2026-04-06",
+  "incidentDescription": "Updated incident description",
+  "legalStatus": "has_attorney",
+  "assignedTo": 34,
+  "status": "contacted",
+  "sourceId": null,
+  "referralPartnerId": null,
+  "attorneyPartnerId": null
+}
+
+
+### GET lead hierarchy (full details)
+GET {{baseUrl}}/leads/{{leadId}}/hierarchy
+Authorization: Bearer {{token}}
+
+
+### GET lead sources (dropdown)
+GET {{baseUrl}}/leads/sources
+Authorization: Bearer {{token}}
+
+
+### GET referral sources (dropdown)
+GET {{baseUrl}}/leads/referral-sources?search=&type=
+Authorization: Bearer {{token}}
+
+
+### GET search existing contacts
+GET {{baseUrl}}/leads/search-contacts?email=test@example.com&phone=3023278057&type=personal
+Authorization: Bearer {{token}}
+
+
+### POST create quick referral source
+POST {{baseUrl}}/leads/referral-sources/quick
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "contactName": "John Smith",
+  "type": "Law Firm",
+  "companyName": "Smith & Associates",
+  "phone": "(305) 555-1234",
+  "email": "john@smithlaw.com",
+  "specialty": "Personal Injury"
+}

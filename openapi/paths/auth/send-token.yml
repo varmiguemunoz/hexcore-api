@@ -1,0 +1,35 @@
+post:
+  tags: [Auth]
+  summary: Send MFA OTP
+  description: >
+    Generates a 6-digit OTP, stores it in Redis with a 20-minute expiry,
+    and sends it via email for first-time login verification.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email]
+          properties:
+            email:
+              type: string
+              format: email
+              example: user@example.com
+  responses:
+    200:
+      description: OTP sent successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: OTP sent successfully to user@example.com
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,86 @@
+patch:
+  tags: [Leads]
+  summary: Update lead status
+  description: >
+    Updates the status of a lead. Designed for Kanban drag-and-drop interactions.
+    The status code is resolved to a statusId via database lookup.
+    Optionally accepts notes which are stored in the activity log description.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Lead ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              description: New lead status code.
+              enum:
+                [
+                  new_lead,
+                  attemp_contact,
+                  progress_contact,
+                  contacted,
+                  converted,
+                  qualified_ready_convert,
+                  disqualified_no_case,
+                  disqualified_out_of_scope
+                ]
+              example: contacted
+            notes:
+              type: string
+              maxLength: 1000
+              nullable: true
+              description: Optional notes for the status change. Stored in the activity log.
+              example: Called and left voicemail
+  responses:
+    200:
+      description: Lead status updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Lead status updated successfully
+                  data:
+                    type: object
+                    properties:
+                      lead:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                            nullable: true
+                          lastName:
+                            type: string
+                            nullable: true
+                          statusId:
+                            type: integer
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

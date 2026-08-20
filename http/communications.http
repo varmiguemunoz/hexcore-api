@@ -1,0 +1,441 @@
+@baseUrl = http://localhost:5003/api/v1
+@token = your-token-here
+@conversationId = 1
+@noteId = 1
+@contactId = 2
+@leadId = 2
+
+
+# ─── CONVERSATIONS ────────────────────────────────────────────────────────────
+
+### POST start or resume an SMS conversation with a contact
+POST {{baseUrl}}/communications/conversations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "contactId": {{contactId}},
+  "channel": "sms"
+}
+
+
+### POST start or resume an email conversation with a contact
+POST {{baseUrl}}/communications/conversations
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "contactId": {{contactId}},
+  "channel": "email"
+}
+
+
+### GET all conversations (default page)
+GET {{baseUrl}}/communications/conversations?page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+### GET conversations filtered by channel and status
+GET {{baseUrl}}/communications/conversations?page=1&limit=20&channel=sms&status=open
+Authorization: Bearer {{token}}
+
+
+### GET conversations – unread only
+GET {{baseUrl}}/communications/conversations?unreadOnly=true&page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+### GET conversations filtered by tags
+GET {{baseUrl}}/communications/conversations?tags=urgent,follow-up&page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+### GET single conversation by ID (with paginated messages)
+GET {{baseUrl}}/communications/conversations/{{conversationId}}?page=1&limit=10
+Authorization: Bearer {{token}}
+
+
+### POST send a message (SMS)
+POST {{baseUrl}}/communications/conversations/{{conversationId}}/messages
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Hello, this is a test SMS message from the API.",
+  "channel": "sms",
+  "attachments": []
+}
+
+
+### POST send a message (email)
+POST {{baseUrl}}/communications/conversations/{{conversationId}}/messages
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Hello, this is a test email message from the API.",
+  "channel": "email",
+  "attachments": []
+}
+
+
+### POST send a message with attachment
+POST {{baseUrl}}/communications/conversations/{{conversationId}}/messages
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Please see the attached document.",
+  "channel": "sms",
+  "attachments": [
+    {
+      "url": "https://example.com/files/document.pdf",
+      "filename": "document.pdf",
+      "contentType": "application/pdf"
+    }
+  ]
+}
+
+
+### POST add internal note to conversation
+POST {{baseUrl}}/communications/conversations/{{conversationId}}/notes
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Called the client — left a voicemail. Will follow up tomorrow morning."
+}
+
+
+### PATCH update conversation note
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/notes/{{noteId}}
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "body": "Called the client again — reached her this time. Follow-up scheduled for Friday."
+}
+
+
+### DELETE conversation note
+DELETE {{baseUrl}}/communications/conversations/{{conversationId}}/notes/{{noteId}}
+Authorization: Bearer {{token}}
+
+
+### PATCH update conversation tags
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/tags
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "tags": ["urgent", "follow-up", "vip"]
+}
+
+
+### PATCH clear conversation tags
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/tags
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "tags": []
+}
+
+
+### PATCH mark conversation as read
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/read
+Authorization: Bearer {{token}}
+
+
+### PATCH update conversation status – close
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "closed"
+}
+
+
+### PATCH update conversation status – reopen
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "open"
+}
+
+
+### PATCH update conversation status – archive
+PATCH {{baseUrl}}/communications/conversations/{{conversationId}}/status
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "status": "archived"
+}
+
+
+# ─── CONTACTS ─────────────────────────────────────────────────────────────────
+
+### GET all contacts
+GET {{baseUrl}}/communications/contacts?page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+### GET contacts filtered by search and type
+GET {{baseUrl}}/communications/contacts?search=miguel&type=personal&page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+### GET single contact by ID
+GET {{baseUrl}}/communications/contacts/{{contactId}}
+Authorization: Bearer {{token}}
+
+
+### POST create communication contact (personal)
+POST {{baseUrl}}/communications/contacts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "firstName": "Jane",
+  "lastName": "Doe",
+  "email": "jane.doe@example.com",
+  "phone": "3025559876",
+  "type": "personal",
+  "notes": "Referred by Miguel",
+  "tags": ["new-client"]
+}
+
+
+### POST create communication contact (business)
+POST {{baseUrl}}/communications/contacts
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john@smithlaw.com",
+  "phone": "3025551234",
+  "type": "business",
+  "companyName": "Smith & Associates",
+  "notes": "Law firm contact",
+  "tags": []
+}
+
+
+### PATCH update contact DND – disable all channels
+PATCH {{baseUrl}}/communications/contacts/{{contactId}}/dnd
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "dndSms": false,
+  "dndEmail": false,
+  "dndCalls": false,
+  "dndAi": false
+}
+
+
+### PATCH update contact DND – block SMS and calls
+PATCH {{baseUrl}}/communications/contacts/{{contactId}}/dnd
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "dndSms": true,
+  "dndCalls": true
+}
+
+
+### PATCH update contact DND – block all channels
+PATCH {{baseUrl}}/communications/contacts/{{contactId}}/dnd
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "dndSms": true,
+  "dndEmail": true,
+  "dndCalls": true,
+  "dndAi": true
+}
+
+
+# ─── SEARCH ───────────────────────────────────────────────────────────────────
+
+### GET search conversations and messages
+GET {{baseUrl}}/communications/search?q=hello&page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+### GET search with a specific term
+GET {{baseUrl}}/communications/search?q=miguel&page=1&limit=20
+Authorization: Bearer {{token}}
+
+
+# ─── CALLS ────────────────────────────────────────────────────────────────────
+
+### POST initiate call to a contact (contactId = 1)
+POST {{baseUrl}}/communications/calls/contact
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "contactId": {{contactId}}
+}
+
+
+### POST initiate call to a lead (leadId = 1)
+POST {{baseUrl}}/communications/calls/lead
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "leadId": {{leadId}}
+}
+
+
+# ─── A2P REGISTRATION ─────────────────────────────────────────────────────────
+
+### GET available phone numbers (area code 312)
+GET {{baseUrl}}/communications/a2p/phone-numbers?areaCode=312&limit=5
+Authorization: Bearer {{token}}
+
+
+### GET current A2P registration status
+GET {{baseUrl}}/communications/a2p/registration
+Authorization: Bearer {{token}}
+
+
+### POST real A2P registration (production flow – incurs TCR fees)
+POST {{baseUrl}}/communications/a2p/register
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "profileNeeds": { "hasEin": true },
+  "business": {
+    "legalName": "Sunrise Legal Group LLC",
+    "ein": "12-3456789",
+    "type": "LLC",
+    "companyType": "private",
+    "industry": "HEALTHCARE",
+    "website": "https://sunriselegal.com",
+    "email": "compliance@sunriselegal.com"
+  },
+  "address": {
+    "street": "123 Main St Suite 400",
+    "city": "Chicago",
+    "state": "IL",
+    "zipCode": "60601",
+    "country": "US"
+  },
+  "authorizedRep": {
+    "firstName": "James",
+    "lastName": "Rivera",
+    "email": "jrivera@sunriselegal.com",
+    "phone": "+13125550199",
+    "title": "Chief Executive Officer",
+    "jobPosition": "CEO"
+  },
+  "campaign": {
+    "leadSource": "WEB_FORM",
+    "consentConfirmed": true,
+    "useCase": "MIXED",
+    "description": "We send appointment reminders, case status updates, and intake notifications to our patients.",
+    "messageFlow": "Patients provide their phone number during intake and check a consent box on our intake form.",
+    "messageSamples": [
+      "Hi {{firstName}}, your appointment is confirmed for {{date}} at {{time}}. Reply STOP to opt out.",
+      "Your case status has been updated. Log in to hexcore to view the latest details."
+    ],
+    "hasEmbeddedLinks": true,
+    "hasEmbeddedPhone": false,
+    "optInKeywords": ["START"],
+    "optOutKeywords": ["STOP"],
+    "helpKeywords": ["HELP"],
+    "optInMessage": "You are now subscribed to updates from Sunrise Legal Group. Reply STOP to unsubscribe.",
+    "optOutMessage": "You have been unsubscribed. You will no longer receive messages from us.",
+    "helpMessage": "For help, contact us at (312) 555-0100 or support@sunriselegal.com.",
+    "privacyPolicyUrl": "https://sunriselegal.com/privacy",
+    "termsAndConditionsUrl": "https://sunriselegal.com/terms"
+  },
+  "phoneNumber": { "number": "+13125550100" }
+}
+
+
+### POST mock A2P registration (local/dev only – no TCR fees, no real SMS)
+# Safe to call multiple times: resets all Twilio SIDs and reruns the full flow.
+# Returns 403 in production. Blocked if a real registration already exists (409).
+POST {{baseUrl}}/communications/a2p/mock/register
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "profileNeeds": { "hasEin": true },
+  "business": {
+    "legalName": "Dev Test Org LLC",
+    "ein": "99-9999999",
+    "type": "LLC",
+    "companyType": "private",
+    "industry": "HEALTHCARE",
+    "website": "https://dev.hexcore.ai",
+    "email": "dev@hexcore.ai"
+  },
+  "address": {
+    "street": "123 Test St Suite 1",
+    "city": "Chicago",
+    "state": "IL",
+    "zipCode": "60601",
+    "country": "US"
+  },
+  "authorizedRep": {
+    "firstName": "Dev",
+    "lastName": "Tester",
+    "email": "dev@hexcore.ai",
+    "phone": "+13125550199",
+    "title": "Chief Executive Officer",
+    "jobPosition": "CEO"
+  },
+  "campaign": {
+    "leadSource": "WEB_FORM",
+    "consentConfirmed": true,
+    "useCase": "MIXED",
+    "description": "We send appointment reminders, case status updates, and intake notifications to our patients during testing.",
+    "messageFlow": "Patients provide their phone number during intake and check a consent box on our intake form.",
+    "messageSamples": [
+      "Hi {{firstName}}, your appointment is confirmed for {{date}} at {{time}}. Reply STOP to opt out.",
+      "Your case status has been updated. Log in to hexcore to view the latest details."
+    ],
+    "hasEmbeddedLinks": true,
+    "hasEmbeddedPhone": false,
+    "optInKeywords": ["START"],
+    "optOutKeywords": ["STOP"],
+    "helpKeywords": ["HELP"],
+    "optInMessage": "You are now subscribed to test updates from Dev Test Org. Reply STOP to unsubscribe.",
+    "optOutMessage": "You have been unsubscribed. You will no longer receive messages from us.",
+    "helpMessage": "For help, contact dev@hexcore.ai.",
+    "privacyPolicyUrl": "https://dev.hexcore.ai/privacy",
+    "termsAndConditionsUrl": "https://dev.hexcore.ai/terms"
+  },
+  "phoneNumber": { "number": "+13125550100" }
+}
+
+
+# ─── ATTACHMENTS ──────────────────────────────────────────────────────────────
+
+### POST upload attachment (multipart – use your HTTP client's file picker)
+# In VS Code REST Client: replace @filePath with the actual file path on disk
+# In Postman: use form-data with key "file" and value = file
+POST {{baseUrl}}/communications/attachments/upload
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----FormBoundary7MA4YWxkTrZu0gW
+
+------FormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="file"; filename="test-attachment.pdf"
+Content-Type: application/pdf
+
+< ./test-attachment.pdf
+------FormBoundary7MA4YWxkTrZu0gW--

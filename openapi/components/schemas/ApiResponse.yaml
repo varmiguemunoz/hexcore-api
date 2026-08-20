@@ -1,0 +1,26 @@
+type: object
+required:
+  - success
+  - status
+  - message
+  - data
+  - errors
+properties:
+  success:
+    type: boolean
+    example: true
+  status:
+    type: integer
+    format: int32
+    example: 200
+  message:
+    type: string
+    example: Operation successful
+  data:
+    nullable: true
+    description: Payload varies by endpoint
+  errors:
+    type: array
+    items:
+      $ref: './ErrorItem.yaml'
+    example: []

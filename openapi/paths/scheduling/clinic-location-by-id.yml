@@ -1,0 +1,107 @@
+patch:
+  tags: [Scheduling]
+  summary: Update clinic location
+  description: Partially updates a clinic location in the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Clinic location ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            name:
+              type: string
+              maxLength: 255
+            address:
+              type: string
+              maxLength: 255
+            phone:
+              type: string
+              maxLength: 50
+              nullable: true
+            email:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            businessHours:
+              type: object
+  responses:
+    200:
+      description: Clinic location updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Clinic location updated successfully
+                  data:
+                    type: object
+                    properties:
+                      clinicLocation:
+                        type: object
+    400:
+      description: Validation failed
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Scheduling]
+  summary: Delete clinic location
+  description: Soft deletes a clinic location by setting active=false.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Clinic location ID
+  responses:
+    200:
+      description: Clinic location deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Clinic location deleted successfully
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      active:
+                        type: boolean
+                        example: false
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

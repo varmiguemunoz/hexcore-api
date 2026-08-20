@@ -1,0 +1,48 @@
+get:
+  tags: [Settings]
+  summary: Get user roles for dropdown
+  description: >
+    Returns canonical RBAC roles configured for the authenticated organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: User roles retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                          example: 12
+                        roleKey:
+                          type: string
+                          enum: [owner, manager, member, viewer]
+                        value:
+                          type: string
+                          enum: [owner, manager, member, viewer]
+                        role:
+                          type: string
+                          example: owner
+                        label:
+                          type: string
+                          example: owner
+                        description:
+                          type: string
+                          nullable: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

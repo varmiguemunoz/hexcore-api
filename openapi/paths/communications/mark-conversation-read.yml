@@ -1,0 +1,40 @@
+patch:
+  tags: [Communications]
+  summary: Mark conversation as read
+  description: >
+    Marks all inbound messages in the conversation as read and resets the
+    `unreadCount` to 0. Idempotent — safe to call multiple times.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Conversation ID
+  responses:
+    '200':
+      description: Conversation marked as read
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      success:
+                        type: boolean
+                        example: true
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,14 @@
+description: Unexpected server error
+content:
+  application/json:
+    schema:
+      allOf:
+        - $ref: '../schemas/ApiResponse.yaml'
+        - type: object
+          properties:
+            success:
+              example: false
+            status:
+              example: 500
+            message:
+              example: Something went wrong at server side!

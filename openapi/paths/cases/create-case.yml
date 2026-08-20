@@ -1,0 +1,235 @@
+post:
+  tags: [Cases]
+  summary: Create new case
+  description: >
+    Creates a new case with patient info, incident details, treatment, financial and legal data.
+    Triggers a notification for non-admin users.
+    Fields `title`, `status`, `leadSource`, `referralSource` (as strings) are no longer accepted. Use `referralPartnerId` and `referralSourceId` (integer FKs) for referral tracking.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [dateOfBirth, incidentDate, incidentType]
+          properties:
+            # Patient info
+            firstName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            middleName:
+              type: string
+            lastName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            email:
+              type: string
+              format: email
+              maxLength: 255
+            phone:
+              type: string
+              minLength: 8
+              maxLength: 15
+            dateOfBirth:
+              type: string
+              format: date
+            gender:
+              type: string
+              enum: [male, female, others]
+            preferredLanguage:
+              type: string
+            preferredContact:
+              type: string
+            maritalStatus:
+              type: string
+              maxLength: 50
+            last4DigitsOfSSN:
+              type: string
+              pattern: '^\d{4}$'
+            # Address
+            address:
+              type: string
+              maxLength: 500
+            city:
+              type: string
+              maxLength: 100
+            state:
+              type: string
+              maxLength: 50
+            zipCode:
+              type: string
+              maxLength: 20
+            # Case info
+            description:
+              type: string
+              maxLength: 2000
+              description: "Accepted as alias for 'caseDescription' — maps to the case_description column."
+            incidentDate:
+              type: string
+              format: date
+            incidentType:
+              type: string
+              maxLength: 100
+            priority:
+              type: string
+              enum: [low, medium, high]
+              default: low
+            # Treatment
+            treatmentType:
+              type: string
+            treatmentProvider:
+              type: string
+            treatmentStartDate:
+              type: string
+              format: date
+              nullable: true
+            firstMedicalVisit:
+              type: string
+              nullable: true
+              description: Optional. First medical visit date. Accepts YYYY-MM-DD, empty string, or null.
+              example: '2026-04-02'
+            totalNumberOfVisits:
+              type: string
+              nullable: true
+              description: Optional. Total number of visits. Accepts string, empty string, or null.
+              example: '2'
+            lastMedicalVisit:
+              type: string
+              nullable: true
+              description: Optional. Last medical visit date. Accepts YYYY-MM-DD, empty string, or null.
+              example: '2026-04-02'
+            estimatedDuration:
+              type: string
+              maxLength: 100
+            practiceAreas:
+              type: array
+              items:
+                type: string
+            treatmentProviders:
+              type: array
+              items:
+                type: object
+            # Legal
+            attorneyFirm:
+              type: string
+              maxLength: 255
+            referralAttribution:
+              type: string
+            referralStatus:
+              type: string
+            referralAgreement:
+              type: string
+            referralPartnerId:
+              type: integer
+              nullable: true
+              description: "FK to Partner table for referral tracking."
+            referralSourceId:
+              type: integer
+              nullable: true
+              description: "FK to ReferralSource table."
+            originalLeadId:
+              type: integer
+            # Financial
+            totalBilled:
+              type: number
+            amountAgreed:
+              type: number
+            amountPaid:
+              type: number
+            outstandingBalance:
+              type: number
+            lienType:
+              type: string
+            lienStatus:
+              type: string
+            expectedSettlement:
+              type: number
+            settlementDate:
+              type: string
+              format: date
+            paymentStatus:
+              type: string
+              enum: [pending, partial, paid, overdue]
+              default: pending
+            expectedPayment:
+              type: number
+            # Emergency contact
+            emergencyContactName:
+              type: string
+            emergencyContactPhone:
+              type: string
+            emergencyContactRelation:
+              type: string
+            # Assignment
+            assignedTo:
+              type: integer
+              nullable: true
+            # Patient (separate entity)
+            patientName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            patientEmail:
+              type: string
+              format: email
+              maxLength: 255
+            patientPhone:
+              type: string
+              minLength: 10
+              maxLength: 20
+            patientDOB:
+              type: string
+              format: date
+            notes:
+              type: string
+              maxLength: 2000
+            attachments:
+              type: array
+              items:
+                type: string
+            majorOrMinorInjury:
+              type: string
+              description: Indicates whether the injury is major or minor
+              enum:
+                - major
+                - minor
+                - unknown
+              default: unknown
+              nullable: true
+            typeOfInjury:
+              type: array
+              description: List of injury types
+              items:
+                type: string
+                minLength: 1
+              default: []
+              nullable: true
+            referalCompanyId:
+              type: integer
+              example: 1
+              nullable: true
+  responses:
+    201:
+      description: Case created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case created successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

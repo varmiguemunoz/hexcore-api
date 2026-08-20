@@ -1,0 +1,101 @@
+post:
+  tags: [Auth]
+  summary: Verify MFA Enrollment
+  description: >
+    Final step of the MFA enrollment flow. After the user has scanned the QR
+    code via `GET /mfa/enroll/setup`, submit the first OTP from their
+    authenticator app to confirm the setup is working correctly.
+
+    On success the TOTP secret is saved to the user's account,
+    `mfaEnrolled` is set to `true`, and a full session is issued — no
+    separate login step is needed.
+
+    The `tempToken` must be the same one used in the setup step. It is
+    single-use and expires in **15 minutes**.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [tempToken, otp]
+          properties:
+            tempToken:
+              type: string
+              description: Temporary enrollment token received from the login response.
+              example: "550e8400-e29b-41d4-a716-446655440000"
+            otp:
+              type: string
+              minLength: 6
+              maxLength: 6
+              pattern: '^\d{6}$'
+              description: 6-digit TOTP code from the authenticator app.
+              example: "123456"
+  responses:
+    200:
+      description: MFA enrollment complete — full session issued.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                        description: JWT session token.
+                      refreshToken:
+                        type: string
+                        description: Cognito refresh token.
+                      user:
+                        $ref: '../../components/schemas/UserProfile.yaml'
+                      organization:
+                        $ref: '../../components/schemas/OrganizationSummary.yaml'
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                        example: ["leads.view", "cases.view"]
+                      roleKey:
+                        type: string
+                        example: "admin"
+                      roleLabel:
+                        type: string
+                        example: "admin"
+    400:
+      description: Invalid or expired OTP — enrollment not completed.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: MFA_INVALID_OTP
+              message:
+                type: string
+                example: "Invalid or expired OTP code."
+    401:
+      description: Temp token expired, invalid, or setup step not completed first.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: INVALID_MFA_TOKEN
+              message:
+                type: string
+                example: "MFA session has expired or is invalid. Please log in again."
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

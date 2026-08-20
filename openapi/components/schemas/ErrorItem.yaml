@@ -1,0 +1,10 @@
+type: object
+properties:
+  field:
+    type: string
+    example: email
+  message:
+    type: string
+    example: Email is required
+required:
+  - message

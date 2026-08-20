@@ -1,0 +1,14 @@
+description: Authenticated but lacking permissions
+content:
+  application/json:
+    schema:
+      allOf:
+        - $ref: '../schemas/ApiResponse.yaml'
+        - type: object
+          properties:
+            success:
+              example: false
+            status:
+              example: 403
+            message:
+              example: Forbidden

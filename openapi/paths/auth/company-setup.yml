@@ -1,0 +1,76 @@
+post:
+  tags: [Auth]
+  summary: Company profile setup
+  description: >
+    Public endpoint that creates an admin user, organization, default admin role,
+    and assigns all permissions in a single transaction.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [companyName, email, adminFirstName, adminLastName, adminEmail, password]
+          properties:
+            companyName:
+              type: string
+              example: Acme Law Firm
+            email:
+              type: string
+              format: email
+              example: info@acmelaw.com
+            adminFirstName:
+              type: string
+              example: John
+            adminLastName:
+              type: string
+              example: Doe
+            adminEmail:
+              type: string
+              format: email
+              example: admin@acmelaw.com
+            password:
+              type: string
+              example: SecurePass123!
+  responses:
+    201:
+      description: Company profile and admin account created successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          email:
+                            type: string
+                          role:
+                            type: string
+                            example: Admin
+                      organization:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          companyName:
+                            type: string
+                          email:
+                            type: string
+                          ownerId:
+                            type: integer
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

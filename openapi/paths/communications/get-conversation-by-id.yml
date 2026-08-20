@@ -1,0 +1,59 @@
+get:
+  tags: [Communications]
+  summary: Get conversation by ID
+  description: >
+    Returns a single conversation with its contact, assignedTo user, and a paginated
+    list of messages ordered by `createdAt` descending. Use `page` and `limit` to
+    paginate through the message history.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Conversation ID
+    - in: query
+      name: page
+      schema:
+        type: integer
+        default: 1
+        minimum: 1
+      description: Message page number.
+    - in: query
+      name: limit
+      schema:
+        type: integer
+        default: 50
+        minimum: 1
+        maximum: 100
+      description: Number of messages per page.
+  responses:
+    '200':
+      description: Conversation retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    allOf:
+                      - $ref: '../../components/schemas/CommConversation.yaml'
+                      - type: object
+                        properties:
+                          messages:
+                            type: array
+                            items:
+                              $ref: '../../components/schemas/CommMessage.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

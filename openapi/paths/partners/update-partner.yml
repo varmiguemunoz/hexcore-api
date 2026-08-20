@@ -1,0 +1,189 @@
+get:
+  tags: [Partners]
+  summary: Get partner by ID
+  description: Returns full partner details and linked contacts.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  responses:
+    200:
+      description: Partner fetched successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner fetched successfully
+                  data:
+                    type: object
+                    properties:
+                      partner:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          organizationId:
+                            type: integer
+                          partnerType:
+                            type: string
+                          organizationName:
+                            type: string
+                          active:
+                            type: boolean
+                          contacts:
+                            type: array
+                            items:
+                              type: object
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+patch:
+  tags: [Partners]
+  summary: Update partner
+  description: Updates an existing partner (general endpoint).
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            partnerType:
+              type: string
+            organizationName:
+              type: string
+            relationshipStatus:
+              type: string
+            relationshipOwnerId:
+              type: integer
+            referralDirection:
+              type: string
+            mainPhone:
+              type: string
+            faxNumber:
+              type: string
+              nullable: true
+            generalEmail:
+              type: string
+              format: email
+              nullable: true
+            websiteUrl:
+              type: string
+              nullable: true
+            primaryAddress:
+              type: string
+              nullable: true
+            practiceAreas:
+              type: array
+              items:
+                type: string
+            commissionSplit:
+              type: number
+              nullable: true
+            contacts:
+              type: array
+              items:
+                type: object
+  responses:
+    200:
+      description: Partner updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner updated successfully
+                  data:
+                    type: object
+                    properties:
+                      partnerId:
+                        type: integer
+                      contactCreated:
+                        type: boolean
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'
+
+delete:
+  tags: [Partners]
+  summary: Delete partner
+  description: Deletes partner and linked partner-created contacts.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  responses:
+    200:
+      description: Partner deleted successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner deleted successfully
+    400:
+      description: Partner delete blocked by existing references
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: PARTNER_DELETE_BLOCKED
+              message:
+                type: string
+                example: Partner cannot be deleted because it is referenced by other records
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

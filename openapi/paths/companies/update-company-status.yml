@@ -1,0 +1,56 @@
+patch:
+  tags: [Companies]
+  summary: Update company partnership status
+  description: >
+    Updates only the partnership status of a company.
+    Accepts optional reason and notes for the status change.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Company ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [status]
+          properties:
+            status:
+              type: string
+              enum: [active, inactive, pending, suspended]
+              example: active
+            reason:
+              type: string
+              maxLength: 500
+              example: Completed all onboarding requirements
+            notes:
+              type: string
+              maxLength: 1000
+  responses:
+    200:
+      description: Company status updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Company status updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

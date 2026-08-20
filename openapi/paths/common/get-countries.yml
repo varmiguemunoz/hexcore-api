@@ -1,0 +1,27 @@
+get:
+  tags: [Common]
+  summary: Get countries
+  description: >
+    Returns the list of countries for international support.
+    No authentication required.
+  responses:
+    200:
+      description: Countries retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        code:
+                          type: string
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

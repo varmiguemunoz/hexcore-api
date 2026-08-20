@@ -1,0 +1,2028 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["partialIndexes"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AppointmentStatusEnum {
+  scheduled
+  confirmed
+  completed
+  cancelled
+  no_show
+
+  @@map("enum_appointments_status")
+}
+
+enum CaseArchiveReasonEnum {
+  settled
+  dismissed
+  transferred
+  completed
+  other
+  bulk_archive
+
+  @@map("enum_cases_archive_reason")
+}
+
+enum FileAccessLevelEnum {
+  private
+  organization
+  case_team
+  public
+
+  @@map("enum_files_access_level")
+}
+
+enum FileCategoryEnum {
+  medical_records
+  legal_documents
+  insurance_documents
+  correspondence
+  photos
+  reports
+  contracts
+  identification
+  financial
+  other
+
+  @@map("enum_files_category")
+}
+
+enum FileEntityTypeEnum {
+  lead
+  case
+  partner
+  clinic
+  user
+  organization
+  comm_message
+
+  @@map("enum_files_entity_type")
+}
+
+enum FileProcessingStatusEnum {
+  pending
+  processing
+  completed
+  failed
+
+  @@map("enum_files_processing_status")
+}
+
+enum FileUploadSourceEnum {
+  web_upload
+  email_attachment
+  api_upload
+  import
+  system
+  mms_inbound
+
+  @@map("enum_files_upload_source")
+}
+
+enum FileVirusScanStatusEnum {
+  pending
+  scanning
+  clean
+  infected
+  failed
+
+  @@map("enum_files_virus_scan_status")
+}
+
+enum BillingInterval {
+  month
+  year
+
+  @@map("enum_billing_interval")
+}
+
+enum UserStatus {
+  pending
+  active
+  disabled
+  locked
+
+  @@map("enum_users_status")
+}
+
+enum AccountStatus {
+  provisioned
+  onboarding
+  active
+  suspended
+  deleted
+
+  @@map("enum_organization_accounts_status")
+}
+
+enum RiskLevel {
+  low
+  medium
+  high
+  critical
+
+  @@map("enum_permissions_risk_level")
+}
+
+enum OrgUserInviteStatus {
+  pending
+  accepted
+  revoked
+  expired
+
+  @@map("enum_org_users_invite_status")
+}
+
+enum TaskStatus {
+  open
+  in_progress
+  completed
+  cancelled
+
+  @@map("enum_tasks_status")
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+
+  @@map("enum_tasks_priority")
+}
+
+enum PartnerType {
+  law_firm
+  medical_clinic
+  other
+
+  @@map("enum_partners_partner_type")
+}
+
+enum RelationshipStatus {
+  prospect
+  active
+  inactive
+  blacklisted
+
+  @@map("enum_partners_relationship_status")
+}
+
+enum ReferralDirection {
+  inbound
+  outbound
+  bi_directional
+
+  @@map("enum_partners_referral_direction")
+}
+
+enum ClinicStatus {
+  active
+  inactive
+
+  @@map("enum_clinic_status")
+}
+
+enum ClinicLocationType {
+  owned
+  affiliated
+
+  @@map("enum_clinic_location_type")
+}
+
+model User {
+  id                    Int        @id @default(autoincrement())
+  cognitoUserId         String?    @unique @map("cognito_user_id") @db.VarChar(255)
+  email                 String     @unique @db.VarChar(255)
+  firstName             String     @map("first_name") @db.VarChar(100)
+  lastName              String     @map("last_name") @db.VarChar(100)
+  phone                 String?    @db.VarChar(20)
+  title                 String?    @db.VarChar(100)
+  avatarS3Key           String?    @map("avatar_s3_key") @db.VarChar(500)
+  timezone              String     @default("America/New_York") @db.VarChar(50)
+  locale                String     @default("en-US") @db.VarChar(10)
+  status                UserStatus @default(pending)
+  mfaEnrolled           Boolean    @default(false) @map("mfa_enrolled")
+  lastSeenAt            DateTime?  @map("last_seen_at") @db.Timestamptz(6)
+  lastPasswordChangedAt DateTime?  @map("last_password_changed_at") @db.Timestamptz(6)
+  failedLoginAttempts   Int        @default(0) @map("failed_login_attempts") @db.SmallInt
+  lockedUntil           DateTime?  @map("locked_until") @db.Timestamptz(6)
+  mfaSecret             String?    @map("mfa_secret") @db.VarChar(500)
+  mfaEnrolledAt         DateTime?  @map("mfa_enrolled_at") @db.Timestamptz(6)
+  mfaMethod             String?    @default("totp") @map("mfa_method") @db.VarChar(50)
+  deletedAt             DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organizations                  Organization[]              @relation("OrganizationOwnerIdRelation")
+  organizationUsers              OrganizationUser[]          @relation("OrganizationUserUserIdRelation")
+  activities                     Activity[]                  @relation("ActivityUserIdRelation")
+  assignedCases                  Case[]                      @relation("CaseAssignedToRelation")
+  casesByArchivedBy              Case[]                      @relation("CaseArchivedByRelation")
+  assignedLeads                  Lead[]                      @relation("LeadAssignedToRelation")
+  convertedLeads                 Lead[]                      @relation("LeadConvertedByRelation")
+  createdLeads                   Lead[]                      @relation("LeadCreatedByRelation")
+  uploadedFiles                  File[]                      @relation("FileUploadedByRelation")
+  lastDownloadedFiles            File[]                      @relation("FileLastDownloadedByRelation")
+  actorNotifications             Notification[]              @relation("NotificationActorUserRelation")
+  partners                       Partner[]                   @relation("PartnerRelationshipOwnerIdRelation")
+  partnersCreated                Partner[]                   @relation("PartnerCreatedByRelation")
+  partnersUpdated                Partner[]                   @relation("PartnerUpdatedByRelation")
+  partnerContactsCreated         PartnerContact[]            @relation("PartnerContactCreatedByRelation")
+  partnerContactsUpdated         PartnerContact[]            @relation("PartnerContactUpdatedByRelation")
+  appointmentsCreated            Appointment[]               @relation("AppointmentCreatedByRelation")
+  appointmentsUpdated            Appointment[]               @relation("AppointmentUpdatedByRelation")
+  clinicLocationsCreated         SchClinicLocation[]         @relation("SchClinicLocationCreatedByRelation")
+  clinicLocationsUpdated         SchClinicLocation[]         @relation("SchClinicLocationUpdatedByRelation")
+  providersCreated               SchProvider[]               @relation("SchProviderCreatedByRelation")
+  providersUpdated               SchProvider[]               @relation("SchProviderUpdatedByRelation")
+  appointmentTypesCreated        SchAppointmentType[]        @relation("SchAppointmentTypeCreatedByRelation")
+  appointmentTypesUpdated        SchAppointmentType[]        @relation("SchAppointmentTypeUpdatedByRelation")
+  tasks                          Task[]                      @relation("TaskAssignedToRelation")
+  tasksCompleted                 Task[]                      @relation("TaskCompletedByRelation")
+  tasksCreated                   Task[]                      @relation("TaskCreatedByRelation")
+  caseFilesUploaded              CaseFile[]                  @relation("CaseFileUploadedByRelation")
+  caseFilesDeleted               CaseFile[]                  @relation("CaseFileDeletedByRelation")
+  medicalReferralsSigned         MedicalReferral[]           @relation("MedicalReferralSignedByRelation")
+  medicalReferralsCreated        MedicalReferral[]           @relation("MedicalReferralCreatedByRelation")
+  medicalReferralsUpdated        MedicalReferral[]           @relation("MedicalReferralUpdatedByRelation")
+  medicalReferralVersionsAmended MedicalReferralVersion[]    @relation("MedicalReferralVersionAmendedByRelation")
+  caseFileAccessLogs             CaseFileAccessLog[]         @relation("CaseFileAccessLogUserRelation")
+  notificationDeliveries         NotificationDelivery[]      @relation("NotificationDeliveryUserRelation")
+  orgAccountBaaSigned            OrganizationAccount[]       @relation("OrgAccountBaaSignedByRelation")
+  orgAccountProvisioned          OrganizationAccount[]       @relation("OrgAccountProvisionedByRelation")
+  orgAccountSalesOwner           OrganizationAccount[]       @relation("OrgAccountSalesOwnerRelation")
+  revokedOrgUsers                OrganizationUser[]          @relation("OrganizationUserRevokedByRelation")
+  grantedRolePermissions         RolePermission[]            @relation("RolePermissionGrantedByRelation")
+  commConversations              CommConversation[]          @relation("CommConversationAssignedToRelation")
+  commMessagesSent               CommMessage[]               @relation("CommMessageSentByUserRelation")
+  commA2pConsentAttestations     CommA2pConsentAttestation[] @relation("CommA2pConsentAttestationAttestedByUserRelation")
+  emailAuditsTriggered           EmailAudit[]                @relation("EmailAuditTriggeredByUserRelation")
+  createdOrders                  Order[]                     @relation("OrderCreatedByRelation")
+
+  @@map("users")
+}
+
+model Organization {
+  id                       Int       @id @default(autoincrement())
+  companyName              String    @map("company_name")
+  legalName                String?   @map("legal_name")
+  email                    String
+  phone                    String?
+  website                  String?
+  address                  String?
+  city                     String?
+  state                    String?
+  zipCode                  String?   @map("zip_code")
+  taxId                    String?   @map("tax_id")
+  businessType             String    @default("Medical Services") @map("business_type")
+  timezone                 String    @default("America/New_York")
+  currency                 String    @default("USD")
+  ownerId                  Int       @map("owner_id")
+  active                   Boolean   @default(true)
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @updatedAt @map("updated_at")
+  supportEmail             String?   @map("support_email") @db.VarChar(255)
+  billingEmail             String?   @map("billing_email") @db.VarChar(255)
+  addressLine2             String?   @map("address_line_2") @db.VarChar(255)
+  country                  String    @default("US") @db.VarChar(2)
+  logoS3Key                String?   @map("logo_s3_key") @db.VarChar(500)
+  primaryColor             String?   @map("primary_color") @db.VarChar(7)
+  featureToggles           Json      @default("{}") @map("feature_toggles") @db.JsonB
+  settings                 Json      @default("{}") @db.JsonB
+  mfaRequired              Boolean   @default(false) @map("mfa_required")
+  mfaGracePeriodDays       Int       @default(10) @map("mfa_grace_period_days") @db.SmallInt
+  mfaRequiredSince         DateTime? @map("mfa_required_since") @db.Timestamptz(6)
+  lienMinSettlementPercent Int       @default(60) @map("lien_min_settlement_percent") @db.SmallInt
+  deletedAt                DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  owner                             User                        @relation("OrganizationOwnerIdRelation", fields: [ownerId], references: [id])
+  organizationUsersByOrganizationId OrganizationUser[]          @relation("OrganizationUserOrganizationIdRelation")
+  activitiesByOrganizationId        Activity[]                  @relation("ActivityOrganizationIdRelation")
+  casesByOrganizationId             Case[]                      @relation("CaseOrganizationIdRelation")
+  caseSequencesByOrganizationId     CaseSequence[]              @relation("CaseSequenceOrganizationIdRelation")
+  patientsByOrganizationId          Patient[]                   @relation("PatientOrganizationIdRelation")
+  leadsByOrganizationId             Lead[]                      @relation("LeadOrganizationIdRelation")
+  clinicsByOrganizationId           Clinic[]                    @relation("ClinicOrganizationIdRelation")
+  contactsByOrganizationId          Contact[]                   @relation("ContactOrganizationIdRelation")
+  filesByOrganizationId             File[]                      @relation("FileOrganizationIdRelation")
+  notificationsByOrganizationId     Notification[]              @relation("NotificationOrganizationIdRelation")
+  partnersByOrganizationId          Partner[]                   @relation("PartnerOrganizationIdRelation")
+  appointmentsByOrganizationId      Appointment[]               @relation("AppointmentOrganizationIdRelation")
+  organizationAccount               OrganizationAccount?
+  organizationSubscription          OrganizationSubscription?
+  schClinicLocations                SchClinicLocation[]         @relation("ClinicLocationOrganizationIdRelation")
+  schProviders                      SchProvider[]               @relation("ProviderOrganizationIdRelation")
+  schAppointmentTypes               SchAppointmentType[]        @relation("AppointmentTypeOrganizationIdRelation")
+  leadMarketingChannels             LeadMarketingChannel[]
+  referralSources                   ReferralSource[]
+  caseFileCategories                CaseFileCategory[]
+  tasks                             Task[]
+  partnerContacts                   PartnerContact[]
+  partnerPracticeAreas              PartnerPracticeArea[]
+  clinicMedicalPracticeAreas        ClinicMedicalPracticeArea[]
+  caseInjuryTypes                   CaseInjuryType[]
+  caseFiles                         CaseFile[]
+  caseFileAccessLogs                CaseFileAccessLog[]
+  notificationDeliveries            NotificationDelivery[]
+  schProviderLocations              SchProviderLocation[]
+  caseTreatments                    CaseTreatment[]
+  caseTreatmentDiagnoses            CaseTreatmentDiagnosis[]
+  roles                             Role[]
+  medicalReferrals                  MedicalReferral[]
+  walkinQueueEntries                WalkinQueue[]               @relation("WalkinQueueOrganizationIdRelation")
+  walkinDevices                     WalkinDevice[]              @relation("WalkinDeviceOrganizationIdRelation")
+  commConversations                 CommConversation[]          @relation("CommConversationOrganizationIdRelation")
+  commA2pRegistration               CommA2pRegistration?        @relation("CommA2pRegistrationOrganizationIdRelation")
+  commA2pConsentAttestations        CommA2pConsentAttestation[] @relation("CommA2pConsentAttestationOrganizationIdRelation")
+  emailAudits                       EmailAudit[]                @relation("EmailAuditOrganizationIdRelation")
+  orders                            Order[]                     @relation("OrderOrganizationRelation")
+
+  @@map("organizations")
+}
+
+model Permission {
+  id           Int       @id @default(autoincrement())
+  key          String    @unique @db.VarChar(100)
+  name         String    @db.VarChar(100)
+  description  String?   @db.VarChar(500)
+  module       String    @db.VarChar(50)
+  category     String?   @db.VarChar(50)
+  riskLevel    RiskLevel @default(low) @map("risk_level")
+  displayOrder Int       @default(0) @map("display_order") @db.SmallInt
+  systemLocked Boolean   @default(true) @map("system_locked")
+  deprecatedAt DateTime? @map("deprecated_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  rolePermissions RolePermission[] @relation("RolePermissionPermissionIdRelation")
+
+  @@map("permissions")
+}
+
+model Role {
+  id             Int       @id @default(autoincrement())
+  organizationId Int       @map("organization_id")
+  name           String    @db.VarChar(100)
+  description    String?   @db.VarChar(500)
+  isDefault      Boolean   @default(false) @map("is_default")
+  systemLocked   Boolean   @default(false) @map("system_locked")
+  priority       Int?      @db.SmallInt
+  color          String?   @db.VarChar(7)
+  createdBy      Int       @map("created_by")
+  updatedBy      Int?      @map("updated_by")
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organizationUsers OrganizationUser[] @relation("OrganizationUserRoleIdRelation")
+  rolePermissions   RolePermission[]   @relation("RolePermissionRoleIdRelation")
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("roles")
+}
+
+model OrganizationUser {
+  id                  Int                 @id @default(autoincrement())
+  organizationId      Int                 @map("organization_id")
+  userId              Int                 @map("user_id")
+  roleId              Int                 @map("role_id")
+  inviteStatus        OrgUserInviteStatus @default(pending) @map("invite_status")
+  invitedBy           Int?                @map("invited_by")
+  inviteTokenHash     String?             @map("invite_token_hash") @db.VarChar(255)
+  permissionsOverride Json?               @map("permissions_override") @db.JsonB
+  revokedAt           DateTime?           @map("revoked_at") @db.Timestamptz(6)
+  revokedBy           Int?                @map("revoked_by")
+  createdAt           DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization  Organization @relation("OrganizationUserOrganizationIdRelation", fields: [organizationId], references: [id])
+  user          User         @relation("OrganizationUserUserIdRelation", fields: [userId], references: [id])
+  role          Role         @relation("OrganizationUserRoleIdRelation", fields: [roleId], references: [id])
+  revokedByUser User?        @relation("OrganizationUserRevokedByRelation", fields: [revokedBy], references: [id])
+
+  @@unique([organizationId, userId])
+  @@index([organizationId])
+  @@index([userId])
+  @@map("organization_users")
+}
+
+model RolePermission {
+  id           Int      @id @default(autoincrement())
+  roleId       Int      @map("role_id")
+  permissionId Int      @map("permission_id")
+  grantedBy    Int?     @map("granted_by")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  role          Role       @relation("RolePermissionRoleIdRelation", fields: [roleId], references: [id], onDelete: Cascade)
+  permission    Permission @relation("RolePermissionPermissionIdRelation", fields: [permissionId], references: [id], onDelete: Cascade)
+  grantedByUser User?      @relation("RolePermissionGrantedByRelation", fields: [grantedBy], references: [id], onDelete: SetNull)
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Patient {
+  id                       Int         @id @default(autoincrement())
+  organizationId           Int         @map("organization_id")
+  firstName                String      @map("first_name")
+  middleName               String?     @map("middle_name")
+  lastName                 String      @map("last_name")
+  email                    String
+  gender                   GenderEnum? @map("gender")
+  preferredLanguage        String?     @map("preferred_language")
+  preferredContact         String?     @map("preferred_contact")
+  maritalStatus            String?     @map("marital_status")
+  last4DigitsOfSSN         String?     @map("last_4_digits_of_ssn")
+  phone                    String
+  dateOfBirth              DateTime?   @map("date_of_birth") @db.Date
+  address                  String?
+  city                     String?
+  state                    String?
+  zipCode                  String?     @map("zip_code")
+  emergencyContactName     String?     @map("emergency_contact_name")
+  emergencyContactPhone    String?     @map("emergency_contact_phone")
+  emergencyContactRelation String?     @map("emergency_contact_relation")
+  notes                    String?
+  active                   Boolean     @default(true)
+  deletedAt                DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  createdAt                DateTime    @default(now()) @map("created_at")
+  updatedAt                DateTime    @updatedAt @map("updated_at")
+
+  organization       Organization      @relation("PatientOrganizationIdRelation", fields: [organizationId], references: [id])
+  cases              Case[]            @relation("CasePatientIdRelation")
+  leads              Lead[]            @relation("LeadPatientIdRelation")
+  caseTreatments     CaseTreatment[]
+  appointments       Appointment[]     @relation("AppointmentPatientIdRelation")
+  tasks              Task[]            @relation("TaskPatientIdRelation")
+  medicalReferrals   MedicalReferral[]
+  walkinQueueEntries WalkinQueue[]     @relation("WalkinQueuePatientIdRelation")
+
+  @@index([organizationId])
+  @@index([email, organizationId])
+  @@index([phone, organizationId])
+  @@index([firstName, middleName, lastName, organizationId])
+  @@map("patients")
+}
+
+model Contact {
+  id                 Int       @id @default(autoincrement())
+  organizationId     Int       @map("organization_id")
+  type               String
+  firstName          String?   @map("first_name")
+  lastName           String?   @map("last_name")
+  dateOfBirth        DateTime? @map("date_of_birth")
+  companyName        String?   @map("company_name")
+  companyType        String?   @map("company_type")
+  contactPersonName  String?   @map("contact_person_name")
+  contactPersonTitle String?   @map("contact_person_title")
+  email              String
+  phone              String?
+  address            String?
+  city               String?
+  state              String?
+  zipCode            String?   @map("zip_code")
+  website            String?
+  specialties        String?
+  practiceAreas      String?   @map("practice_areas")
+  createdFrom        String    @default("manual") @map("created_from")
+  sourceId           Int?      @map("source_id")
+  lastActivity       DateTime? @map("last_activity")
+  notes              String?
+  tags               Json?
+  active             Boolean   @default(true)
+  dndSms             Boolean   @default(false) @map("dnd_sms")
+  dndEmail           Boolean   @default(false) @map("dnd_email")
+  dndCalls           Boolean   @default(false) @map("dnd_calls")
+  dndAi              Boolean   @default(false) @map("dnd_ai")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  organization      Organization       @relation("ContactOrganizationIdRelation", fields: [organizationId], references: [id])
+  commConversations CommConversation[] @relation("CommConversationContactIdRelation")
+
+  @@index([organizationId])
+  @@index([type, organizationId])
+  @@index([email, organizationId])
+  @@index([phone, organizationId])
+  @@index([companyName, organizationId])
+  @@index([firstName, lastName, organizationId])
+  @@index([createdFrom, sourceId])
+  @@map("contacts")
+}
+
+model Partner {
+  id                  Int                @id @default(autoincrement())
+  organizationId      Int                @map("organization_id")
+  partnerType         PartnerType        @map("partner_type")
+  organizationName    String             @map("organization_name") @db.VarChar(255)
+  relationshipStatus  RelationshipStatus @default(prospect) @map("relationship_status")
+  relationshipOwnerId Int                @map("relationship_owner_id")
+  referralDirection   ReferralDirection  @map("referral_direction")
+  mainPhone           String             @map("main_phone") @db.VarChar(20)
+  faxNumber           String?            @map("fax_number") @db.VarChar(20)
+  generalEmail        String             @map("general_email") @db.VarChar(255)
+  websiteUrl          String?            @map("website_url") @db.VarChar(255)
+  addressLine1        String?            @map("address_line_1") @db.VarChar(255)
+  addressLine2        String?            @map("address_line_2") @db.VarChar(255)
+  city                String?            @db.VarChar(100)
+  state               String?            @db.VarChar(50)
+  zipCode             String?            @map("zip_code") @db.VarChar(20)
+  onboardingDate      DateTime?          @map("onboarding_date") @db.Date
+  lastInteractionDate DateTime?          @map("last_interaction_date") @db.Timestamptz(6)
+  internalNotes       String?            @map("internal_notes") @db.Text
+  createdBy           Int                @map("created_by")
+  updatedBy           Int?               @map("updated_by")
+  deletedAt           DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  createdAt           DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization      Organization          @relation("PartnerOrganizationIdRelation", fields: [organizationId], references: [id], onDelete: Cascade)
+  relationshipOwner User                  @relation("PartnerRelationshipOwnerIdRelation", fields: [relationshipOwnerId], references: [id], onDelete: Restrict)
+  createdByUser     User                  @relation("PartnerCreatedByRelation", fields: [createdBy], references: [id], onDelete: Restrict)
+  updatedByUser     User?                 @relation("PartnerUpdatedByRelation", fields: [updatedBy], references: [id], onDelete: SetNull)
+  partnerContacts   PartnerContact[]      @relation("PartnerContactPartnerIdRelation")
+  practiceAreas     PartnerPracticeArea[] @relation("PartnerPracticeAreaPartnerIdRelation")
+  referredLeads     Lead[]                @relation("LeadReferralPartnerRelation")
+  attorneyLeads     Lead[]                @relation("LeadAttorneyPartnerRelation")
+  referralCases     Case[]                @relation("CaseReferralPartnerRelation")
+  referredOutCases  Case[]                @relation("CaseReferredOutPartnerRelation")
+  attorneyOrders    Order[]               @relation("OrderAttorneyPartnerRelation")
+
+  @@index([organizationId])
+  @@index([partnerType, organizationId])
+  @@index([organizationName, organizationId])
+  @@map("partners")
+}
+
+model Clinic {
+  id             Int                @id @default(autoincrement())
+  organizationId Int                @map("organization_id")
+  status         ClinicStatus       @default(active)
+  providerName   String?            @map("provider_doctor_name") @db.VarChar(255)
+  hours          Json?              @map("business_hours") @db.JsonB
+  phone          String?            @map("provider_phone") @db.VarChar(20)
+  email          String?            @map("provider_email") @db.VarChar(255)
+  note           String?            @map("provider_note") @db.Text
+  locationName   String             @map("location_name") @db.VarChar(255)
+  locationType   ClinicLocationType @map("location_type")
+  address1       String             @map("address_line_1") @db.VarChar(255)
+  address2       String?            @map("address_line_2") @db.VarChar(255)
+  city           String?            @db.VarChar(100)
+  state          String             @db.VarChar(50)
+  zip            String?            @map("zip_code") @db.VarChar(20)
+  country        String?            @default("US") @db.VarChar(2)
+  createdBy      Int                @map("created_by")
+  updatedBy      Int?               @map("updated_by")
+  deletedAt      DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization         Organization                @relation("ClinicOrganizationIdRelation", fields: [organizationId], references: [id], onDelete: Cascade)
+  medicalPracticeAreas ClinicMedicalPracticeArea[] @relation("ClinicMedicalPracticeAreaClinicIdRelation")
+  caseTreatments       CaseTreatment[]             @relation("CaseTreatmentTreatmentProviderRelation")
+  referringOrders      Order[]                     @relation("OrderReferringClinicRelation")
+
+  @@index([organizationId])
+  @@index([locationName, organizationId])
+  @@index([providerName, organizationId])
+  @@map("clinics")
+}
+
+model SchClinicLocation {
+  id             Int       @id @default(autoincrement())
+  organizationId Int       @map("organization_id")
+  name           String    @db.VarChar(255)
+  address        String    @db.VarChar(500)
+  phone          String?   @db.VarChar(20)
+  email          String?   @db.VarChar(255)
+  businessHours  Json      @map("business_hours") @db.JsonB
+  active         Boolean   @default(true)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdBy      Int       @map("created_by")
+  updatedBy      Int?      @map("updated_by")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization       Organization          @relation("ClinicLocationOrganizationIdRelation", fields: [organizationId], references: [id])
+  createdByUser      User                  @relation("SchClinicLocationCreatedByRelation", fields: [createdBy], references: [id])
+  updatedByUser      User?                 @relation("SchClinicLocationUpdatedByRelation", fields: [updatedBy], references: [id])
+  appointments       Appointment[]         @relation("AppointmentClinicLocationIdRelation")
+  providerLocations  SchProviderLocation[] @relation("SchProviderLocationClinicLocationIdRelation")
+  walkinQueueEntries WalkinQueue[]         @relation("WalkinQueueClinicLocationIdRelation")
+  walkinDevices      WalkinDevice[]        @relation("WalkinDeviceClinicLocationIdRelation")
+
+  @@index([organizationId])
+  @@index([name, organizationId])
+  @@map("sch_clinic_locations")
+}
+
+model SchProvider {
+  id             Int       @id @default(autoincrement())
+  organizationId Int       @map("organization_id")
+  name           String    @db.VarChar(255)
+  phone          String?   @db.VarChar(20)
+  email          String?   @db.VarChar(255)
+  role           String    @db.VarChar(100)
+  specialty      String?   @db.VarChar(255)
+  businessHours  Json      @map("business_hours") @db.JsonB
+  calendarColor  String    @default("#4ECDC4") @map("calendar_color") @db.VarChar(7)
+  active         Boolean   @default(true)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdBy      Int       @map("created_by")
+  updatedBy      Int?      @map("updated_by")
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization       Organization          @relation("ProviderOrganizationIdRelation", fields: [organizationId], references: [id])
+  createdByUser      User                  @relation("SchProviderCreatedByRelation", fields: [createdBy], references: [id])
+  updatedByUser      User?                 @relation("SchProviderUpdatedByRelation", fields: [updatedBy], references: [id])
+  appointments       Appointment[]         @relation("AppointmentProviderIdRelation")
+  providerLocations  SchProviderLocation[] @relation("SchProviderLocationProviderIdRelation")
+  walkinQueueEntries WalkinQueue[]         @relation("WalkinQueueProviderIdRelation")
+
+  @@index([organizationId])
+  @@index([name, organizationId])
+  @@map("sch_providers")
+}
+
+model SchAppointmentType {
+  id               Int       @id @default(autoincrement())
+  organizationId   Int       @map("organization_id")
+  name             String    @db.VarChar(255)
+  code             String    @db.VarChar(20)
+  duration         Int
+  color            String    @default("#4ECDC4") @db.VarChar(7)
+  description      String?   @db.Text
+  price            Decimal?  @db.Decimal(10, 2)
+  requiresReferral Boolean   @default(false) @map("requires_referral")
+  active           Boolean   @default(true)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdBy        Int       @map("created_by")
+  updatedBy        Int?      @map("updated_by")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization  Organization  @relation("AppointmentTypeOrganizationIdRelation", fields: [organizationId], references: [id])
+  createdByUser User          @relation("SchAppointmentTypeCreatedByRelation", fields: [createdBy], references: [id])
+  updatedByUser User?         @relation("SchAppointmentTypeUpdatedByRelation", fields: [updatedBy], references: [id])
+  appointments  Appointment[] @relation("AppointmentAppointmentTypeIdRelation")
+
+  @@unique([code, organizationId])
+  @@index([organizationId])
+  @@index([name, organizationId])
+  @@map("sch_appointment_types")
+}
+
+// Global lookup — shared across all organizations
+model LeadStatus {
+  id           Int     @id @default(autoincrement())
+  code         String  @unique @db.VarChar(50)
+  name         String  @db.VarChar(100)
+  color        String  @default("#6B7280") @db.VarChar(7)
+  displayOrder Int     @default(0) @map("display_order") @db.SmallInt
+  isSystem     Boolean @default(false) @map("is_system")
+  active       Boolean @default(true)
+
+  leads Lead[] @relation("LeadStatusRelation")
+
+  @@map("lead_statuses")
+}
+
+model LeadMarketingChannel {
+  id             Int      @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  code           String   @db.VarChar(50)
+  name           String   @db.VarChar(100)
+  displayOrder   Int      @default(0) @map("display_order") @db.SmallInt
+  isSystem       Boolean  @default(false) @map("is_system")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads        Lead[]       @relation("LeadMarketingChannelRelation")
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("lead_marketing_channels")
+}
+
+// Global lookup — shared across all organizations
+model CaseStatus {
+  id           Int     @id @default(autoincrement())
+  code         String  @unique @db.VarChar(50)
+  name         String  @db.VarChar(100)
+  color        String  @default("#6B7280") @db.VarChar(7)
+  displayOrder Int     @default(0) @map("display_order") @db.SmallInt
+  isSystem     Boolean @default(false) @map("is_system")
+  active       Boolean @default(true)
+
+  cases Case[] @relation("CaseStatusRelation")
+
+  @@map("case_statuses")
+}
+
+model ReferralSource {
+  id             Int      @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  code           String   @db.VarChar(50)
+  name           String   @db.VarChar(100)
+  triggersField  String?  @map("triggers_field") @db.VarChar(50)
+  displayOrder   Int      @default(0) @map("display_order") @db.SmallInt
+  isSystem       Boolean  @default(false) @map("is_system")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads        Lead[]       @relation("LeadSourceRelation")
+  cases        Case[]       @relation("CaseReferralSourceRelation")
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("referral_sources")
+}
+
+model SubscriptionPlan {
+  id                Int             @id @default(autoincrement())
+  code              String          @unique @db.VarChar(50)
+  name              String          @db.VarChar(100)
+  description       String?         @db.Text
+  stripePriceId     String          @unique @map("stripe_price_id") @db.VarChar(255)
+  monthlyPriceCents Int             @map("monthly_price_cents")
+  billingInterval   BillingInterval @default(month) @map("billing_interval")
+  maxUsers          Int?            @map("max_users")
+  maxLocations      Int?            @map("max_locations")
+  maxAutomations    Int?            @map("max_automations")
+  maxIntegrations   Int?            @map("max_integrations")
+  attorneyPortal    Boolean         @default(false) @map("attorney_portal")
+  apiAccess         Boolean         @default(false) @map("api_access")
+  auditLog          Boolean         @default(false) @map("audit_log")
+  eSignature        Boolean         @default(false) @map("e_signature")
+  active            Boolean         @default(true)
+
+  organizationSubscriptions OrganizationSubscription[]
+
+  @@map("subscription_plans")
+}
+
+model OrganizationAccount {
+  id                    Int           @id @default(autoincrement())
+  organizationId        Int           @unique @map("organization_id")
+  accountStatus         AccountStatus @default(provisioned) @map("account_status")
+  suspendedAt           DateTime?     @map("suspended_at") @db.Timestamptz(6)
+  suspensionReason      String?       @map("suspension_reason") @db.VarChar(255)
+  baaSignedAt           DateTime?     @map("baa_signed_at") @db.Timestamptz(6)
+  baaSignedBy           Int?          @map("baa_signed_by")
+  baaVersion            String?       @map("baa_version") @db.VarChar(20)
+  provisionedAt         DateTime?     @map("provisioned_at") @db.Timestamptz(6)
+  provisionedBy         Int?          @map("provisioned_by")
+  onboardingCompletedAt DateTime?     @map("onboarding_completed_at") @db.Timestamptz(6)
+  signupSource          String?       @map("signup_source") @db.VarChar(50)
+  salesOwnerId          Int?          @map("sales_owner_id")
+  internalNotes         String?       @map("internal_notes") @db.Text
+  deletedAt             DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  baaSignedByUser   User?        @relation("OrgAccountBaaSignedByRelation", fields: [baaSignedBy], references: [id], onDelete: SetNull)
+  provisionedByUser User?        @relation("OrgAccountProvisionedByRelation", fields: [provisionedBy], references: [id], onDelete: SetNull)
+  salesOwner        User?        @relation("OrgAccountSalesOwnerRelation", fields: [salesOwnerId], references: [id], onDelete: SetNull)
+
+  @@index([accountStatus])
+  @@map("organization_accounts")
+}
+
+model OrganizationSubscription {
+  id                   Int       @id @default(autoincrement())
+  organizationId       Int       @unique @map("organization_id")
+  planId               Int       @map("plan_id")
+  stripeCustomerId     String?   @map("stripe_customer_id") @db.VarChar(255)
+  stripeSubscriptionId String?   @map("stripe_subscription_id") @db.VarChar(255)
+  status               String    @default("trialing") @db.VarChar(20)
+  currentPeriodStart   DateTime? @map("current_period_start") @db.Timestamptz(6)
+  currentPeriodEnd     DateTime? @map("current_period_end") @db.Timestamptz(6)
+  trialEndsAt          DateTime? @map("trial_ends_at") @db.Timestamptz(6)
+  cancelledAt          DateTime? @map("cancelled_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@map("organization_subscriptions")
+}
+
+model PartnerContactRole {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique @db.VarChar(50)
+  name         String   @db.VarChar(100)
+  displayOrder Int      @default(0) @map("display_order") @db.SmallInt
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  partnerContacts PartnerContact[] @relation("PartnerContactRoleRelation")
+
+  @@map("partner_contact_roles")
+}
+
+model PartnerContact {
+  id             Int       @id @default(autoincrement())
+  organizationId Int       @map("organization_id")
+  partnerId      Int       @map("partner_id")
+  roleId         Int       @map("role_id")
+  firstName      String    @map("first_name") @db.VarChar(100)
+  lastName       String    @map("last_name") @db.VarChar(100)
+  directPhone    String?   @map("direct_phone") @db.VarChar(20)
+  directEmail    String?   @map("direct_email") @db.VarChar(255)
+  isPrimary      Boolean   @default(false) @map("is_primary")
+  createdBy      Int       @map("created_by")
+  updatedBy      Int?      @map("updated_by")
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization  Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  partner       Partner            @relation("PartnerContactPartnerIdRelation", fields: [partnerId], references: [id], onDelete: Cascade)
+  role          PartnerContactRole @relation("PartnerContactRoleRelation", fields: [roleId], references: [id], onDelete: Restrict)
+  createdByUser User               @relation("PartnerContactCreatedByRelation", fields: [createdBy], references: [id], onDelete: Restrict)
+  updatedByUser User?              @relation("PartnerContactUpdatedByRelation", fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@unique([partnerId], map: "idx_one_primary_per_partner", where: { isPrimary: true, deletedAt: null })
+  @@index([partnerId])
+  @@index([organizationId])
+  @@map("partner_contacts")
+}
+
+model PracticeArea {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique @db.VarChar(50)
+  name         String   @db.VarChar(100)
+  displayOrder Int      @default(0) @map("display_order") @db.SmallInt
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  partnerPracticeAreas PartnerPracticeArea[] @relation("PracticeAreaRelation")
+
+  @@map("practice_areas")
+}
+
+model PartnerPracticeArea {
+  id             Int      @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  partnerId      Int      @map("partner_id")
+  practiceAreaId Int      @map("practice_area_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  partner      Partner      @relation("PartnerPracticeAreaPartnerIdRelation", fields: [partnerId], references: [id], onDelete: Cascade)
+  practiceArea PracticeArea @relation("PracticeAreaRelation", fields: [practiceAreaId], references: [id], onDelete: Restrict)
+
+  @@unique([partnerId, practiceAreaId])
+  @@map("partner_practice_areas")
+}
+
+model MedicalPracticeArea {
+  id           Int      @id @default(autoincrement())
+  code         String   @unique @db.VarChar(50)
+  name         String   @db.VarChar(100)
+  displayOrder Int      @default(0) @map("display_order") @db.SmallInt
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  clinicMedicalPracticeAreas ClinicMedicalPracticeArea[] @relation("MedicalPracticeAreaRelation")
+
+  @@map("medical_practice_areas")
+}
+
+model ClinicMedicalPracticeArea {
+  id                    Int      @id @default(autoincrement())
+  organizationId        Int      @map("organization_id")
+  clinicId              Int      @map("clinic_id")
+  medicalPracticeAreaId Int      @map("medical_practice_area_id")
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  clinic              Clinic              @relation("ClinicMedicalPracticeAreaClinicIdRelation", fields: [clinicId], references: [id], onDelete: Cascade)
+  medicalPracticeArea MedicalPracticeArea @relation("MedicalPracticeAreaRelation", fields: [medicalPracticeAreaId], references: [id], onDelete: Restrict)
+
+  @@unique([clinicId, medicalPracticeAreaId])
+  @@map("clinic_medical_practice_areas")
+}
+
+model InjuryType {
+  id           Int     @id @default(autoincrement())
+  code         String  @unique @db.VarChar(50)
+  name         String  @db.VarChar(100)
+  displayOrder Int     @default(0) @map("display_order") @db.SmallInt
+  active       Boolean @default(true)
+
+  caseInjuryTypes CaseInjuryType[] @relation("InjuryTypeRelation")
+
+  @@map("injury_types")
+}
+
+model SchProviderLocation {
+  id               Int      @id @default(autoincrement())
+  organizationId   Int      @map("organization_id")
+  providerId       Int      @map("provider_id")
+  clinicLocationId Int      @map("clinic_location_id")
+  isPrimary        Boolean  @default(false) @map("is_primary")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  provider       SchProvider       @relation("SchProviderLocationProviderIdRelation", fields: [providerId], references: [id], onDelete: Cascade)
+  clinicLocation SchClinicLocation @relation("SchProviderLocationClinicLocationIdRelation", fields: [clinicLocationId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, clinicLocationId])
+  @@index([organizationId])
+  @@index([providerId])
+  @@map("sch_provider_locations")
+}
+
+model CaseFileCategory {
+  id             Int      @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  code           String   @db.VarChar(50)
+  name           String   @db.VarChar(100)
+  isSystem       Boolean  @default(false) @map("is_system")
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  caseFiles    CaseFile[]   @relation("CaseFileCategoryRelation")
+
+  @@unique([organizationId, code])
+  @@index([organizationId])
+  @@map("case_file_categories")
+}
+
+model Lead {
+  id                          Int       @id @default(autoincrement())
+  organizationId              Int       @map("organization_id")
+  patientId                   Int       @map("patient_id")
+  statusId                    Int       @map("status_id")
+  sourceId                    Int?      @map("source_id")
+  marketingChannelId          Int?      @map("marketing_channel_id")
+  referralPartnerId           Int?      @map("referral_partner_id")
+  attorneyPartnerId           Int?      @map("attorney_partner_id")
+  assignedIntakeCoordinatorId Int?      @map("assigned_intake_coordinator_id")
+  priority                    String    @default("medium") @db.VarChar(10)
+  incidentDescription         String?   @map("incident_description") @db.Text
+  caseType                    String?   @map("case_type") @db.VarChar(100)
+  dateOfIncident              DateTime? @map("date_of_incident") @db.Date
+  legalRepresentationStatus   String?   @map("legal_representation_status") @db.Text
+  estimatedValue              Decimal?  @map("estimated_value") @db.Decimal(10, 2)
+  notes                       String?   @db.Text
+  convertedAt                 DateTime? @map("converted_at") @db.Timestamptz(6)
+  convertedBy                 Int?      @map("converted_by")
+  convertedToCaseId           Int?      @map("converted_to_case_id")
+  createdBy                   Int?      @map("created_by")
+  updatedBy                   Int?      @map("updated_by")
+  lastContactedAt             DateTime? @map("last_contacted_at") @db.Timestamptz(6)
+  nextFollowUpAt              DateTime? @map("next_follow_up_at") @db.Timestamptz(6)
+  deletedAt                   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt                   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization              Organization          @relation("LeadOrganizationIdRelation", fields: [organizationId], references: [id])
+  patient                   Patient               @relation("LeadPatientIdRelation", fields: [patientId], references: [id])
+  status                    LeadStatus            @relation("LeadStatusRelation", fields: [statusId], references: [id])
+  source                    ReferralSource?       @relation("LeadSourceRelation", fields: [sourceId], references: [id])
+  marketingChannel          LeadMarketingChannel? @relation("LeadMarketingChannelRelation", fields: [marketingChannelId], references: [id])
+  referralPartner           Partner?              @relation("LeadReferralPartnerRelation", fields: [referralPartnerId], references: [id])
+  attorneyPartner           Partner?              @relation("LeadAttorneyPartnerRelation", fields: [attorneyPartnerId], references: [id])
+  assignedIntakeCoordinator User?                 @relation("LeadAssignedToRelation", fields: [assignedIntakeCoordinatorId], references: [id])
+  convertedByUser           User?                 @relation("LeadConvertedByRelation", fields: [convertedBy], references: [id])
+  convertedToCase           Case?                 @relation("LeadConvertedToCaseRelation", fields: [convertedToCaseId], references: [id])
+  createdByUser             User?                 @relation("LeadCreatedByRelation", fields: [createdBy], references: [id])
+  convertedCases            Case[]                @relation("CaseOriginalLeadIdRelation")
+  appointments              Appointment[]         @relation("AppointmentLeadIdRelation")
+  tasks                     Task[]                @relation("TaskLeadIdRelation")
+  walkinQueueEntries        WalkinQueue[]         @relation("WalkinQueueLeadIdRelation")
+
+  @@index([organizationId])
+  @@index([patientId])
+  @@index([statusId, organizationId])
+  @@index([sourceId, organizationId])
+  @@index([referralPartnerId, organizationId])
+  @@index([assignedIntakeCoordinatorId, organizationId])
+  @@index([createdBy, organizationId])
+  @@index([createdAt, organizationId])
+  @@map("leads")
+}
+
+model Case {
+  id                     Int                    @id @default(autoincrement())
+  organizationId         Int                    @map("organization_id")
+  caseNumber             String                 @map("case_number") @db.VarChar(50)
+  patientId              Int                    @map("patient_id")
+  originalLeadId         Int?                   @map("original_lead_id")
+  statusId               Int                    @map("status_id")
+  caseDescription        String                 @map("case_description") @db.VarChar(2000)
+  caseType               String?                @map("case_type") @db.VarChar(100)
+  incidentDate           DateTime               @map("incident_date") @db.Date
+  incidentDescription    String?                @map("incident_description") @db.Text
+  incidentLocation       String?                @map("incident_location") @db.Text
+  incidentType           String?                @map("incident_type") @db.VarChar(100)
+  priority               CasePriority?          @map("priority")
+  majorOrMinorInjury     MajorOrMinorInjury     @default(unknown) @map("major_or_minor_injury")
+  leadSource             String?                @map("lead_source") @db.VarChar(255)
+  lawFirmName            String?                @map("law_firm_name") @db.VarChar(255)
+  typeOfInjury           String?                @map("type_of_injury") @db.VarChar(1000)
+  referralAttribution    String?                @map("referral_attribution") @db.VarChar(255)
+  assignedToId           Int?                   @map("assigned_to_id")
+  referralSourceId       Int?                   @map("referral_source_id")
+  referralPartnerId      Int?                   @map("referral_partner_id")
+  referredOut            Boolean                @default(false) @map("referred_out")
+  referredOutPartnerId   Int?                   @map("referred_out_partner_id")
+  referredOutStatus      String?                @map("referred_out_status") @db.VarChar(50)
+  referredOutAt          DateTime?              @map("referred_out_at") @db.Timestamptz(6)
+  convertedFromLeadAt    DateTime?              @map("converted_from_lead_at") @db.Timestamptz(6)
+  totalAmountBilled      Decimal?               @map("total_amount_billed") @db.Decimal(12, 2)
+  amountAgreed           Decimal?               @map("amount_agreed") @db.Decimal(12, 2)
+  amountPaid             Decimal?               @map("amount_paid") @db.Decimal(12, 2)
+  outstandingBalance     Decimal?               @map("outstanding_balance") @db.Decimal(12, 2)
+  /// Actual settlement date (factual, recorded once the settlement has happened).
+  settlementDate         DateTime?              @map("settlement_date") @db.Date
+  /// Projected settlement date used for forecast analytics.
+  expectedSettlementDate DateTime?              @map("expected_settlement_date") @db.Date
+  expectedSettlement     Decimal?               @map("expected_settlement") @db.Decimal(12, 2)
+  paymentStatus          PaymentStatus?         @map("payment_status")
+  expectedPayment        Decimal?               @map("expected_payment") @db.Decimal(12, 2)
+  paymentReceived        Decimal?               @map("payment_received") @db.Decimal(12, 2)
+  paymentDate            DateTime?              @map("payment_date") @db.Date
+  paymentNotes           String?                @map("payment_notes") @db.Text
+  attorneyContact        String?                @map("attorney_contact") @db.VarChar(255)
+  referralStatus         String?                @map("referral_status") @db.VarChar(50)
+  referralAgreement      ReferralAgreementEnum? @map("referral_agreement")
+  totalNumberOfVisits    Int?                   @map("total_number_of_visits")
+  firstMedicalVisit      DateTime?              @map("first_medical_visit") @db.Date
+  lastMedicalVisit       DateTime?              @map("last_medical_visit") @db.Date
+  lienLopType            LienTypeEnum?          @map("lien_lop_type")
+  lienStatus             LienStatusEnum?        @map("lien_status")
+  legalNotes             String?                @map("legal_notes") @db.Text
+  archivedAt             DateTime?              @map("archived_at") @db.Timestamptz(6)
+  archiveReason          CaseArchiveReasonEnum? @map("archive_reason")
+  archiveNotes           String?                @map("archive_notes") @db.Text
+  archivedBy             Int?                   @map("archived_by")
+  notes                  String?                @db.Text
+  createdBy              Int?                   @map("created_by")
+  updatedBy              Int?                   @map("updated_by")
+  deletedAt              DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization          Organization      @relation("CaseOrganizationIdRelation", fields: [organizationId], references: [id])
+  patient               Patient           @relation("CasePatientIdRelation", fields: [patientId], references: [id])
+  originalLead          Lead?             @relation("CaseOriginalLeadIdRelation", fields: [originalLeadId], references: [id])
+  convertedFromLeads    Lead[]            @relation("LeadConvertedToCaseRelation")
+  status                CaseStatus        @relation("CaseStatusRelation", fields: [statusId], references: [id])
+  assignedTo            User?             @relation("CaseAssignedToRelation", fields: [assignedToId], references: [id])
+  archivedByUser        User?             @relation("CaseArchivedByRelation", fields: [archivedBy], references: [id])
+  referralSourceCatalog ReferralSource?   @relation("CaseReferralSourceRelation", fields: [referralSourceId], references: [id])
+  referralPartner       Partner?          @relation("CaseReferralPartnerRelation", fields: [referralPartnerId], references: [id])
+  referredOutPartner    Partner?          @relation("CaseReferredOutPartnerRelation", fields: [referredOutPartnerId], references: [id])
+  treatments            CaseTreatment[]   @relation("CaseTreatmentCaseIdRelation")
+  injuryTypes           CaseInjuryType[]  @relation("CaseInjuryTypeCaseIdRelation")
+  caseFiles             CaseFile[]        @relation("CaseFileCaseIdRelation")
+  soapNotes             SoapNote[]
+  medicalReferrals      MedicalReferral[]
+  appointments          Appointment[]     @relation("AppointmentCaseIdRelation")
+  tasks                 Task[]            @relation("TaskCaseIdRelation")
+  lienNegotiations      LienNegotiation[] @relation("LienNegotiationCaseRelation")
+
+  @@unique([organizationId, caseNumber])
+  @@index([organizationId])
+  @@index([patientId])
+  @@index([originalLeadId])
+  @@index([statusId, organizationId])
+  @@index([assignedToId, organizationId])
+  @@index([incidentDate, organizationId])
+  @@index([createdAt, organizationId])
+  @@index([archivedAt, organizationId])
+  @@map("cases")
+}
+
+model LienNegotiation {
+  id             Int                       @id @default(autoincrement())
+  organizationId Int                       @map("organization_id")
+  caseId         Int                       @map("case_id")
+  status         LienNegotiationStatusEnum @default(pending)
+  originalAmount Decimal                   @map("original_amount") @db.Decimal(12, 2)
+  proposedAmount Decimal?                  @map("proposed_amount") @db.Decimal(12, 2)
+  finalAmount    Decimal?                  @map("final_amount") @db.Decimal(12, 2)
+  notes          String?                   @db.Text
+  createdBy      Int                       @map("created_by")
+  approvedBy     Int?                      @map("approved_by")
+  approvedAt     DateTime?                 @map("approved_at") @db.Timestamptz(6)
+  createdAt      DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  case Case @relation("LienNegotiationCaseRelation", fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId])
+  @@index([organizationId, caseId])
+  @@index([status, organizationId])
+  @@index([createdAt, organizationId])
+  @@map("lien_negotiations")
+}
+
+model Appointment {
+  id                 Int                   @id @default(autoincrement())
+  organizationId     Int                   @map("organization_id")
+  patientId          Int                   @map("patient_id")
+  caseId             Int?                  @map("case_id")
+  leadId             Int?                  @map("lead_id")
+  providerId         Int                   @map("provider_id")
+  clinicLocationId   Int?                  @map("clinic_location_id")
+  appointmentTypeId  Int                   @map("appointment_type_id")
+  title              String?
+  appointmentDate    DateTime?             @map("appointment_date") @db.Date
+  startTime          String                @map("start_time") @db.VarChar(5)
+  endTime            String                @map("end_time") @db.VarChar(5)
+  durationMinutes    Int?                  @map("duration_minutes")
+  status             AppointmentStatusEnum @default(scheduled)
+  notes              String?
+  internalNotes      String?               @map("internal_notes")
+  color              String?
+  cancelledAt        DateTime?             @map("cancelled_at") @db.Timestamptz(6)
+  cancelledBy        Int?                  @map("cancelled_by")
+  cancellationReason String?               @map("cancellation_reason") @db.VarChar(500)
+  deletedAt          DateTime?             @map("deleted_at") @db.Timestamptz(6)
+  createdBy          Int                   @map("created_by")
+  updatedBy          Int?                  @map("updated_by")
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization       Organization       @relation("AppointmentOrganizationIdRelation", fields: [organizationId], references: [id])
+  patient            Patient            @relation("AppointmentPatientIdRelation", fields: [patientId], references: [id])
+  case               Case?              @relation("AppointmentCaseIdRelation", fields: [caseId], references: [id])
+  lead               Lead?              @relation("AppointmentLeadIdRelation", fields: [leadId], references: [id])
+  provider           SchProvider        @relation("AppointmentProviderIdRelation", fields: [providerId], references: [id])
+  clinicLocation     SchClinicLocation? @relation("AppointmentClinicLocationIdRelation", fields: [clinicLocationId], references: [id])
+  appointmentTypeRef SchAppointmentType @relation("AppointmentAppointmentTypeIdRelation", fields: [appointmentTypeId], references: [id])
+  createdByUser      User               @relation("AppointmentCreatedByRelation", fields: [createdBy], references: [id])
+  updatedByUser      User?              @relation("AppointmentUpdatedByRelation", fields: [updatedBy], references: [id])
+  walkinQueueEntry   WalkinQueue?       @relation("WalkinQueueResultingAppointmentRelation")
+
+  @@index([organizationId, appointmentDate])
+  @@index([providerId, appointmentDate])
+  @@index([clinicLocationId])
+  @@index([appointmentTypeId])
+  @@index([patientId])
+  @@index([caseId])
+  @@index([leadId])
+  @@index([status, organizationId])
+  @@index([createdAt, organizationId])
+  @@map("appointments")
+}
+
+model File {
+  id               Int                      @id @default(autoincrement())
+  organizationId   Int                      @map("organization_id")
+  entityType       FileEntityTypeEnum       @map("entity_type")
+  entityId         Int                      @map("entity_id")
+  fileName         String                   @map("file_name")
+  fileDisplayName  String?                  @map("file_display_name")
+  s3Key            String                   @map("s3_key") @db.VarChar(500)
+  fileSize         BigInt                   @map("file_size")
+  fileType         String                   @map("file_type")
+  fileExtension    String                   @map("file_extension")
+  category         FileCategoryEnum         @default(other)
+  subcategory      String?
+  tags             Json?                    @db.JsonB
+  uploadedBy       Int?                     @map("uploaded_by")
+  uploadSource     FileUploadSourceEnum     @default(web_upload) @map("upload_source")
+  isPublic         Boolean                  @default(false) @map("is_public")
+  accessLevel      FileAccessLevelEnum      @default(organization) @map("access_level")
+  isProcessed      Boolean                  @default(false) @map("is_processed")
+  processingStatus FileProcessingStatusEnum @default(pending) @map("processing_status")
+  processingError  String?                  @map("processing_error")
+  virusScanStatus  FileVirusScanStatusEnum  @default(pending) @map("virus_scan_status")
+  virusScanResult  String?                  @map("virus_scan_result")
+  hasTextContent   Boolean                  @default(false) @map("has_text_content")
+  textContent      String?                  @map("text_content")
+  hasThumbnail     Boolean                  @default(false) @map("has_thumbnail")
+  thumbnailPath    String?                  @map("thumbnail_path")
+  hasPreview       Boolean                  @default(false) @map("has_preview")
+  previewPath      String?                  @map("preview_path")
+  description      String?
+  metadata         Json?                    @db.JsonB
+  version          Int                      @default(1)
+  parentFileId     Int?                     @map("parent_file_id")
+  downloadCount    Int                      @default(0) @map("download_count")
+  lastDownloadedAt DateTime?                @map("last_downloaded_at")
+  lastDownloadedBy Int?                     @map("last_downloaded_by")
+  expiresAt        DateTime?                @map("expires_at")
+  deletedAt        DateTime?                @map("deleted_at") @db.Timestamptz(6)
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+
+  organization         Organization @relation("FileOrganizationIdRelation", fields: [organizationId], references: [id])
+  uploadedByUser       User?        @relation("FileUploadedByRelation", fields: [uploadedBy], references: [id])
+  parentFile           File?        @relation("FileParentFileIdRelation", fields: [parentFileId], references: [id])
+  lastDownloadedByUser User?        @relation("FileLastDownloadedByRelation", fields: [lastDownloadedBy], references: [id])
+  versions             File[]       @relation("FileParentFileIdRelation")
+
+  @@index([organizationId])
+  @@index([entityType, entityId])
+  @@index([uploadedBy, organizationId])
+  @@index([category, organizationId])
+  @@index([fileType, organizationId])
+  @@index([createdAt, organizationId])
+  @@index([virusScanStatus])
+  @@index([processingStatus])
+  @@index([expiresAt])
+  @@index([parentFileId])
+  @@map("files")
+}
+
+model Activity {
+  id             Int      @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  entityType     String   @map("entity_type") @db.VarChar(50)
+  entityId       Int      @map("entity_id")
+  action         String   @db.VarChar(50)
+  userId         Int?     @map("user_id")
+  description    String?  @db.VarChar(500)
+  changes        Json?    @db.JsonB
+  metadata       Json?    @db.JsonB
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation("ActivityOrganizationIdRelation", fields: [organizationId], references: [id])
+  user         User?        @relation("ActivityUserIdRelation", fields: [userId], references: [id])
+
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, occurredAt(sort: Desc)])
+  @@index([userId, organizationId])
+  @@map("activities")
+}
+
+model Notification {
+  id             BigInt    @id @default(autoincrement())
+  organizationId Int       @map("organization_id")
+  type           String    @db.VarChar(50)
+  title          String    @db.VarChar(255)
+  body           String    @db.Text
+  entityType     String?   @map("entity_type") @db.VarChar(50)
+  entityId       Int?      @map("entity_id")
+  actorUserId    Int?      @map("actor_user_id")
+  actionUrl      String?   @map("action_url") @db.VarChar(500)
+  metadata       Json?     @db.JsonB
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization           @relation("NotificationOrganizationIdRelation", fields: [organizationId], references: [id])
+  actorUser    User?                  @relation("NotificationActorUserRelation", fields: [actorUserId], references: [id])
+  deliveries   NotificationDelivery[] @relation("NotificationDeliveryRelation")
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("notifications")
+}
+
+model NotificationDelivery {
+  id             BigInt    @id @default(autoincrement())
+  organizationId Int       @map("organization_id")
+  notificationId BigInt    @map("notification_id")
+  userId         Int       @map("user_id")
+  channel        String    @db.VarChar(20)
+  deliveryStatus String    @default("pending") @map("delivery_status") @db.VarChar(20)
+  retryCount     Int       @default(0) @map("retry_count") @db.SmallInt
+  readAt         DateTime? @map("read_at") @db.Timestamptz(6)
+  clickedAt      DateTime? @map("clicked_at") @db.Timestamptz(6)
+  dismissedAt    DateTime? @map("dismissed_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  notification Notification @relation("NotificationDeliveryRelation", fields: [notificationId], references: [id], onDelete: Cascade)
+  user         User         @relation("NotificationDeliveryUserRelation", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, organizationId])
+  @@index([notificationId])
+  @@map("notification_deliveries")
+}
+
+model CaseTreatment {
+  id                  Int       @id @default(autoincrement())
+  organizationId      Int       @map("organization_id")
+  caseId              Int       @map("case_id")
+  patientId           Int       @map("patient_id")
+  treatmentType       String    @map("treatment_type") @db.VarChar(255)
+  isStillTreating     String    @default("Unknown") @map("is_still_treating") @db.VarChar(50)
+  haveAllRecords      String    @default("Unknown") @map("have_all_records") @db.VarChar(50)
+  receivedBilling     String    @default("Unknown") @map("received_billing") @db.VarChar(50)
+  treatmentStartDate  DateTime  @map("treatment_start_date") @db.Timestamptz(6)
+  totalBill           Decimal   @default(0) @map("total_bill") @db.Decimal(12, 2)
+  totalBalance        Decimal   @default(0) @map("total_balance") @db.Decimal(12, 2)
+  attachment          Json?     @db.JsonB
+  treatmentProviderId Int?      @map("treatment_provider_id")
+  createdBy           Int       @map("created_by")
+  updatedBy           Int?      @map("updated_by")
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization      Organization             @relation(fields: [organizationId], references: [id])
+  case              Case                     @relation("CaseTreatmentCaseIdRelation", fields: [caseId], references: [id])
+  patient           Patient                  @relation(fields: [patientId], references: [id])
+  treatmentProvider Clinic?                  @relation("CaseTreatmentTreatmentProviderRelation", fields: [treatmentProviderId], references: [id])
+  diagnoses         CaseTreatmentDiagnosis[] @relation("CaseTreatmentDiagnosisRelation")
+
+  @@index([caseId])
+  @@index([patientId])
+  @@index([organizationId])
+  @@map("case_treatments")
+}
+
+model CaseSequence {
+  organizationId Int      @map("organization_id")
+  year           Int
+  lastSequence   Int      @default(0) @map("last_sequence")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation("CaseSequenceOrganizationIdRelation", fields: [organizationId], references: [id])
+
+  @@id([organizationId, year])
+  @@index([organizationId, year])
+  @@map("case_sequences")
+}
+
+model Task {
+  id             Int           @id @default(autoincrement())
+  organizationId Int           @map("organization_id")
+  title          String        @db.VarChar(255)
+  description    String?       @db.Text
+  assignedToId   Int           @map("assigned_to_id")
+  status         TaskStatus    @default(open)
+  priority       TaskPriority?
+  dueDate        DateTime?     @map("due_date") @db.Date
+  completedAt    DateTime?     @map("completed_at") @db.Timestamptz(6)
+  completedBy    Int?          @map("completed_by")
+  caseId         Int?          @map("case_id")
+  patientId      Int?          @map("patient_id")
+  leadId         Int?          @map("lead_id")
+  createdBy      Int?          @map("created_by")
+  deletedAt      DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  deletedBy      Int?          @map("deleted_by")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  assignedTo      User         @relation("TaskAssignedToRelation", fields: [assignedToId], references: [id], onDelete: Restrict)
+  completedByUser User?        @relation("TaskCompletedByRelation", fields: [completedBy], references: [id], onDelete: SetNull)
+  createdByUser   User?        @relation("TaskCreatedByRelation", fields: [createdBy], references: [id], onDelete: SetNull)
+  case            Case?        @relation("TaskCaseIdRelation", fields: [caseId], references: [id], onDelete: SetNull)
+  patient         Patient?     @relation("TaskPatientIdRelation", fields: [patientId], references: [id], onDelete: SetNull)
+  lead            Lead?        @relation("TaskLeadIdRelation", fields: [leadId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status])
+  @@index([assignedToId, organizationId])
+  @@index([caseId])
+  @@index([dueDate, organizationId])
+  @@map("tasks")
+}
+
+model CaseInjuryType {
+  id             Int      @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  caseId         Int      @map("case_id")
+  injuryTypeId   Int      @map("injury_type_id")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  case         Case         @relation("CaseInjuryTypeCaseIdRelation", fields: [caseId], references: [id], onDelete: Cascade)
+  injuryType   InjuryType   @relation("InjuryTypeRelation", fields: [injuryTypeId], references: [id], onDelete: Restrict)
+
+  @@unique([caseId, injuryTypeId])
+  @@map("case_injury_types")
+}
+
+model CaseTreatmentDiagnosis {
+  id              Int       @id @default(autoincrement())
+  organizationId  Int       @map("organization_id")
+  caseTreatmentId Int       @map("case_treatment_id")
+  dxDate          DateTime? @map("dx_date") @db.Date
+  dxCode          String?   @map("dx_code") @db.VarChar(20)
+  dxDescription   String?   @map("dx_description") @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization  Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  caseTreatment CaseTreatment @relation("CaseTreatmentDiagnosisRelation", fields: [caseTreatmentId], references: [id], onDelete: Cascade)
+
+  @@index([caseTreatmentId])
+  @@map("case_treatment_diagnoses")
+}
+
+model CaseFile {
+  id               Int       @id @default(autoincrement())
+  organizationId   Int       @map("organization_id")
+  caseId           Int       @map("case_id")
+  categoryId       Int?      @map("category_id")
+  documentName     String    @map("document_name") @db.VarChar(255)
+  originalFilename String    @map("original_filename") @db.VarChar(500)
+  mimeType         String    @map("mime_type") @db.VarChar(100)
+  fileSizeBytes    BigInt?   @map("file_size_bytes")
+  s3Bucket         String?   @map("s3_bucket") @db.VarChar(255)
+  s3Key            String    @map("s3_key") @db.VarChar(500)
+  uploadedBy       Int?      @map("uploaded_by")
+  downloadCount    Int       @default(0) @map("download_count")
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+  deletedBy        Int?      @map("deleted_by")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  case             Case                @relation("CaseFileCaseIdRelation", fields: [caseId], references: [id], onDelete: Cascade)
+  category         CaseFileCategory?   @relation("CaseFileCategoryRelation", fields: [categoryId], references: [id], onDelete: SetNull)
+  uploadedByUser   User?               @relation("CaseFileUploadedByRelation", fields: [uploadedBy], references: [id], onDelete: SetNull)
+  deletedByUser    User?               @relation("CaseFileDeletedByRelation", fields: [deletedBy], references: [id], onDelete: SetNull)
+  accessLogs       CaseFileAccessLog[] @relation("CaseFileAccessLogRelation")
+  medicalReferrals MedicalReferral[]   @relation("MedicalReferralPdfRelation")
+
+  @@index([caseId])
+  @@index([organizationId])
+  @@map("case_files")
+}
+
+model CaseFileAccessLog {
+  id             BigInt   @id @default(autoincrement())
+  organizationId Int      @map("organization_id")
+  caseFileId     Int      @map("case_file_id")
+  userId         Int?     @map("user_id")
+  action         String   @db.VarChar(20)
+  ipAddress      String?  @map("ip_address") @db.VarChar(45)
+  userAgent      String?  @map("user_agent") @db.Text
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  caseFile     CaseFile     @relation("CaseFileAccessLogRelation", fields: [caseFileId], references: [id])
+  user         User?        @relation("CaseFileAccessLogUserRelation", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([caseFileId, occurredAt(sort: Desc)])
+  @@map("case_file_access_log")
+}
+
+enum CasePriority {
+  low
+  medium
+  high
+
+  @@map("enum_cases_priority")
+}
+
+enum MajorOrMinorInjury {
+  unknown
+  major
+  minor
+
+  @@map("enum_cases_injury_severity")
+}
+
+enum PaymentStatus {
+  pending
+  partial
+  paid
+  overdue
+
+  @@map("enum_cases_payment_status")
+}
+
+enum GenderEnum {
+  male
+  female
+  others
+
+  @@map("enum_patients_gender")
+}
+
+enum LienStatusEnum {
+  pending
+  satisfied
+  negotiating
+  withdrawn
+
+  @@map("enum_cases_lien_status")
+}
+
+enum LienTypeEnum {
+  lop
+  medpay
+  lien
+  other
+
+  @@map("enum_cases_lien_type")
+}
+
+enum LienNegotiationStatusEnum {
+  pending
+  approved
+
+  @@map("enum_lien_negotiation_status")
+}
+
+enum ReferralAgreementEnum {
+  yes
+  no
+  pending
+
+  @@map("enum_cases_referral_agreement")
+}
+
+enum SoapNoteStatusEnum {
+  draft
+  finalized
+  amended
+
+  @@map("enum_soap_note_status")
+}
+
+model SoapTemplate {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(50)
+  name      String   @db.VarChar(100)
+  fields    Json     @db.JsonB
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  soapNotes SoapNote[]
+
+  @@map("soap_templates")
+}
+
+model SoapNote {
+  id             Int                @id @default(autoincrement())
+  organizationId Int                @map("organization_id")
+  caseId         Int                @map("case_id")
+  patientId      Int                @map("patient_id")
+  templateId     Int                @map("template_id")
+  status         SoapNoteStatusEnum @default(draft) @map("status")
+  subjective     Json?              @db.JsonB
+  objective      Json?              @db.JsonB
+  assessment     Json?              @db.JsonB
+  plan           Json?              @db.JsonB
+  accidentDate   DateTime?          @map("accident_date") @db.Date
+  painScale      Int?               @map("pain_scale") @db.SmallInt
+  bodyParts      Json?              @map("body_parts") @db.JsonB
+  signedByUserId Int?               @map("signed_by_user_id")
+  signedAt       DateTime?          @map("signed_at") @db.Timestamptz(6)
+  pdfCaseFileId  Int?               @map("pdf_case_file_id")
+  version        Int                @default(1) @db.SmallInt
+  createdBy      Int                @map("created_by")
+  updatedBy      Int?               @map("updated_by")
+  deletedAt      DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  case           Case               @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  template       SoapTemplate       @relation(fields: [templateId], references: [id])
+  versions       SoapNoteVersion[]
+
+  @@index([caseId])
+  @@index([patientId])
+  @@index([organizationId, caseId])
+  @@index([createdAt, organizationId])
+  @@map("soap_notes")
+}
+
+model SoapNoteVersion {
+  id         Int      @id @default(autoincrement())
+  soapNoteId Int      @map("soap_note_id")
+  version    Int      @db.SmallInt
+  snapshot   Json     @db.JsonB
+  amendedBy  Int?     @map("amended_by")
+  reason     String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  soapNote SoapNote @relation(fields: [soapNoteId], references: [id], onDelete: Cascade)
+
+  @@unique([soapNoteId, version])
+  @@index([soapNoteId])
+  @@map("soap_note_versions")
+}
+
+enum MedicalReferralTypeEnum {
+  mri
+  xray
+  physical_therapy
+  ct_scan
+  ultrasound
+  specialist
+  other
+
+  @@map("enum_medical_referral_type")
+}
+
+enum ReferralUrgencyEnum {
+  routine
+  urgent
+  stat
+
+  @@map("enum_referral_urgency")
+}
+
+enum ReferralDeliveryStatusEnum {
+  pending
+  sent
+  delivered
+  bounced
+  failed
+
+  @@map("enum_referral_delivery_status")
+}
+
+enum MedicalReferralStatusEnum {
+  draft
+  sent
+
+  @@map("enum_medical_referral_status")
+}
+
+model MedicalReferral {
+  id                     Int                        @id @default(autoincrement())
+  organizationId         Int                        @map("organization_id")
+  caseId                 Int                        @map("case_id")
+  patientId              Int                        @map("patient_id")
+  type                   MedicalReferralTypeEnum    @map("type")
+  bodyPart               String?                    @map("body_part") @db.VarChar(255)
+  icdCodes               String[]                   @map("icd_codes")
+  urgency                ReferralUrgencyEnum        @default(routine) @map("urgency")
+  clinicalNotes          String?                    @map("clinical_notes") @db.Text
+  receivingProviderName  String?                    @map("receiving_provider_name") @db.VarChar(255)
+  receivingProviderEmail String?                    @map("receiving_provider_email") @db.VarChar(255)
+  receivingProviderPhone String?                    @map("receiving_provider_phone") @db.VarChar(50)
+  receivingProviderFax   String?                    @map("receiving_provider_fax") @db.VarChar(50)
+  pdfCaseFileId          Int?                       @map("pdf_case_file_id")
+  status                 MedicalReferralStatusEnum  @default(draft) @map("status")
+  deliveryStatus         ReferralDeliveryStatusEnum @default(pending) @map("delivery_status")
+  version                Int                        @default(1) @db.SmallInt
+  sentAt                 DateTime?                  @map("sent_at") @db.Timestamptz(6)
+  signedByUserId         Int?                       @map("signed_by_user_id")
+  signedAt               DateTime?                  @map("signed_at") @db.Timestamptz(6)
+  createdBy              Int?                       @map("created_by")
+  updatedBy              Int?                       @map("updated_by")
+  deletedAt              DateTime?                  @map("deleted_at") @db.Timestamptz(6)
+  createdAt              DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization  Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  case          Case                     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  patient       Patient                  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  pdfFile       CaseFile?                @relation("MedicalReferralPdfRelation", fields: [pdfCaseFileId], references: [id], onDelete: SetNull)
+  signedBy      User?                    @relation("MedicalReferralSignedByRelation", fields: [signedByUserId], references: [id], onDelete: SetNull)
+  createdByUser User?                    @relation("MedicalReferralCreatedByRelation", fields: [createdBy], references: [id], onDelete: SetNull)
+  updatedByUser User?                    @relation("MedicalReferralUpdatedByRelation", fields: [updatedBy], references: [id], onDelete: SetNull)
+  versions      MedicalReferralVersion[]
+
+  @@index([caseId])
+  @@index([patientId])
+  @@index([organizationId])
+  @@index([organizationId, caseId])
+  @@index([createdAt, organizationId])
+  @@map("medical_referrals")
+}
+
+model MedicalReferralVersion {
+  id                Int      @id @default(autoincrement())
+  medicalReferralId Int      @map("medical_referral_id")
+  version           Int      @db.SmallInt
+  snapshot          Json     @db.JsonB
+  amendedBy         Int?     @map("amended_by")
+  reason            String?  @db.Text
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  medicalReferral MedicalReferral @relation(fields: [medicalReferralId], references: [id], onDelete: Cascade)
+  amendedByUser   User?           @relation("MedicalReferralVersionAmendedByRelation", fields: [amendedBy], references: [id], onDelete: SetNull)
+
+  @@unique([medicalReferralId, version])
+  @@index([medicalReferralId])
+  @@map("medical_referral_versions")
+}
+
+enum WalkinQueueStatus {
+  waiting
+  in_service
+  completed
+  cancelled
+  no_show
+
+  @@map("enum_walkin_queue_status")
+}
+
+model WalkinQueue {
+  id                     Int               @id @default(autoincrement())
+  organizationId         Int               @map("organization_id")
+  clinicLocationId       Int               @map("clinic_location_id")
+  providerId             Int?              @map("provider_id")
+  patientId              Int?              @map("patient_id")
+  leadId                 Int?              @map("lead_id")
+  guestFirstName         String?           @map("guest_first_name") @db.VarChar(100)
+  guestLastName          String?           @map("guest_last_name") @db.VarChar(100)
+  guestPhone             String?           @map("guest_phone") @db.VarChar(20)
+  status                 WalkinQueueStatus @default(waiting)
+  checkInAt              DateTime          @default(now()) @map("check_in_at") @db.Timestamptz(6)
+  calledAt               DateTime?         @map("called_at") @db.Timestamptz(6)
+  serviceStartedAt       DateTime?         @map("service_started_at") @db.Timestamptz(6)
+  completedAt            DateTime?         @map("completed_at") @db.Timestamptz(6)
+  cancelledAt            DateTime?         @map("cancelled_at") @db.Timestamptz(6)
+  cancellationReason     String?           @map("cancellation_reason") @db.VarChar(255)
+  resultingAppointmentId Int?              @unique @map("resulting_appointment_id")
+  reasonForVisit         String?           @map("reason_for_visit") @db.Text
+  checkInSource          String            @default("ipad") @map("check_in_source") @db.VarChar(20)
+  createdBy              Int?              @map("created_by")
+  updatedBy              Int?              @map("updated_by")
+  createdAt              DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization         Organization      @relation("WalkinQueueOrganizationIdRelation", fields: [organizationId], references: [id])
+  clinicLocation       SchClinicLocation @relation("WalkinQueueClinicLocationIdRelation", fields: [clinicLocationId], references: [id])
+  provider             SchProvider?      @relation("WalkinQueueProviderIdRelation", fields: [providerId], references: [id])
+  patient              Patient?          @relation("WalkinQueuePatientIdRelation", fields: [patientId], references: [id])
+  lead                 Lead?             @relation("WalkinQueueLeadIdRelation", fields: [leadId], references: [id])
+  resultingAppointment Appointment?      @relation("WalkinQueueResultingAppointmentRelation", fields: [resultingAppointmentId], references: [id])
+
+  @@index([organizationId, clinicLocationId, status, checkInAt])
+  @@index([patientId])
+  @@index([leadId])
+  @@map("walkin_queue")
+}
+
+enum WalkinDeviceRole {
+  kiosk
+  staff
+
+  @@map("enum_walkin_device_role")
+}
+
+model WalkinDevice {
+  id               Int              @id @default(autoincrement())
+  organizationId   Int              @map("organization_id")
+  clinicLocationId Int              @map("clinic_location_id")
+  tokenHash        String           @unique @map("token_hash") @db.VarChar(255)
+  rawToken         String?          @map("raw_token") @db.VarChar(255)
+  label            String?          @db.VarChar(100)
+  role             WalkinDeviceRole @default(kiosk)
+  lastSeenAt       DateTime?        @map("last_seen_at") @db.Timestamptz(6)
+  revokedAt        DateTime?        @map("revoked_at") @db.Timestamptz(6)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization   Organization      @relation("WalkinDeviceOrganizationIdRelation", fields: [organizationId], references: [id])
+  clinicLocation SchClinicLocation @relation("WalkinDeviceClinicLocationIdRelation", fields: [clinicLocationId], references: [id])
+
+  @@index([organizationId, clinicLocationId])
+  @@map("walkin_devices")
+}
+
+enum CommChannel {
+  sms
+  email
+  note
+  call
+
+  @@map("enum_comm_channel")
+}
+
+enum CommDirection {
+  inbound
+  outbound
+
+  @@map("enum_comm_direction")
+}
+
+enum CommMessageStatus {
+  pending
+  queued
+  sent
+  delivered
+  failed
+  read
+
+  @@map("enum_comm_message_status")
+}
+
+enum CommConversationStatus {
+  open
+  closed
+  archived
+
+  @@map("enum_comm_conversation_status")
+}
+
+model CommConversation {
+  id                 Int                    @id @default(autoincrement())
+  organizationId     Int                    @map("organization_id")
+  contactId          Int                    @map("contact_id")
+  status             CommConversationStatus @default(open)
+  assignedToId       Int?                   @map("assigned_to_id")
+  lastMessageAt      DateTime?              @map("last_message_at") @db.Timestamptz(6)
+  lastMessagePreview String?                @map("last_message_preview") @db.VarChar(255)
+  unreadCount        Int                    @default(0) @map("unread_count")
+  tags               Json?                  @db.JsonB
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization  @relation("CommConversationOrganizationIdRelation", fields: [organizationId], references: [id], onDelete: Cascade)
+  contact      Contact       @relation("CommConversationContactIdRelation", fields: [contactId], references: [id], onDelete: Cascade)
+  assignedTo   User?         @relation("CommConversationAssignedToRelation", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages     CommMessage[] @relation("CommMessageConversationIdRelation")
+
+  @@unique([organizationId, contactId])
+  @@index([organizationId])
+  @@index([contactId])
+  @@index([status, organizationId])
+  @@index([lastMessageAt(sort: Desc)])
+  @@map("comm_conversations")
+}
+
+model CommMessage {
+  id               BigInt            @id @default(autoincrement())
+  conversationId   Int               @map("conversation_id")
+  organizationId   Int               @map("organization_id")
+  direction        CommDirection
+  channel          CommChannel
+  body             String            @db.Text
+  status           CommMessageStatus @default(pending)
+  from             String            @db.VarChar(255)
+  to               String            @db.VarChar(255)
+  sentByUserId     Int?              @map("sent_by_user_id")
+  twilioMessageSid String?           @unique @map("twilio_message_sid") @db.VarChar(64)
+  sesMessageId     String?           @map("ses_message_id") @db.VarChar(255)
+  failureReason    String?           @map("failure_reason") @db.Text
+  readAt           DateTime?         @map("read_at") @db.Timestamptz(6)
+  deliveredAt      DateTime?         @map("delivered_at") @db.Timestamptz(6)
+  metadata         Json?             @db.JsonB
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  conversation CommConversation @relation("CommMessageConversationIdRelation", fields: [conversationId], references: [id], onDelete: Cascade)
+  sentByUser   User?            @relation("CommMessageSentByUserRelation", fields: [sentByUserId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId])
+  @@index([organizationId])
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@map("comm_messages")
+}
+
+model CommA2pRegistration {
+  id                     Int      @id @default(autoincrement())
+  organizationId         Int      @unique @map("organization_id")
+  status                 String   @default("DRAFT") @db.VarChar(50)
+  customerProfileSid     String?  @map("customer_profile_sid") @db.VarChar(64)
+  trustProductSid        String?  @map("trust_product_sid") @db.VarChar(64)
+  endUserBizInfoSid      String?  @map("end_user_biz_info_sid") @db.VarChar(64)
+  endUserAuthRepSid      String?  @map("end_user_auth_rep_sid") @db.VarChar(64)
+  addressSid             String?  @map("address_sid") @db.VarChar(64)
+  supportingDocSid       String?  @map("supporting_doc_sid") @db.VarChar(64)
+  trustProductEndUserSid String?  @map("trust_product_end_user_sid") @db.VarChar(64)
+  customerProfileStatus  String?  @map("customer_profile_status") @db.VarChar(30)
+  trustProductStatus     String?  @map("trust_product_status") @db.VarChar(30)
+  brandSid               String?  @map("brand_sid") @db.VarChar(64)
+  brandStatus            String?  @map("brand_status") @db.VarChar(30)
+  messagingServiceSid    String?  @map("messaging_service_sid") @db.VarChar(64)
+  campaignSid            String?  @map("campaign_sid") @db.VarChar(64)
+  campaignStatus         String?  @map("campaign_status") @db.VarChar(20)
+  campaignFailureCount   Int      @default(0) @map("campaign_failure_count")
+  phoneNumberSid         String?  @map("phone_number_sid") @db.VarChar(64)
+  phoneNumber            String?  @map("phone_number") @db.VarChar(20)
+  wizardPayload          Json?    @map("wizard_payload") @db.JsonB
+  wizardRawData          Json?    @map("wizard_raw_data") @db.JsonB
+  errorMessage           String?  @map("error_message") @db.Text
+  isMock                 Boolean  @default(false) @map("is_mock")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization @relation("CommA2pRegistrationOrganizationIdRelation", fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@map("comm_a2p_registrations")
+}
+
+model CommA2pConsentAttestation {
+  id                    Int      @id @default(autoincrement())
+  organizationId        Int      @map("organization_id")
+  leadSource            String   @map("lead_source") @db.VarChar(250)
+  leadSourceDescription String?  @map("lead_source_description") @db.VarChar(255)
+  consentConfirmed      Boolean  @default(false) @map("consent_confirmed")
+  campaignSnapshot      Json?    @map("campaign_snapshot")
+  attestedByUserId      Int      @map("attested_by_user_id")
+  attestedAt            DateTime @default(now()) @map("attested_at") @db.Timestamptz(6)
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization   Organization @relation("CommA2pConsentAttestationOrganizationIdRelation", fields: [organizationId], references: [id], onDelete: Cascade)
+  attestedByUser User         @relation("CommA2pConsentAttestationAttestedByUserRelation", fields: [attestedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("comm_a2p_consent_attestations")
+}
+
+enum EmailClassEnum {
+  order
+  notification
+
+  @@map("enum_email_audits_class")
+}
+
+enum EmailAuditStatusEnum {
+  queued
+  sent
+  delivered
+  failed
+  temporary_failure
+
+  @@map("enum_email_audits_status")
+}
+
+model EmailAudit {
+  id                Int                  @id @default(autoincrement())
+  organizationId    Int                  @map("organization_id")
+  triggeredByUserId Int?                 @map("triggered_by_user_id")
+  emailClass        EmailClassEnum       @map("email_class")
+  sourceType        String               @map("source_type") @db.VarChar(100)
+  sourceId          Int?                 @map("source_id")
+  recipients        String[]
+  fromAddress       String               @map("from_address") @db.VarChar(255)
+  replyTo           String?              @map("reply_to") @db.VarChar(255)
+  subject           String?              @db.VarChar(500)
+  sourceTrackingId  String?              @unique @map("source_tracking_id") @db.VarChar(255)
+  status            EmailAuditStatusEnum @default(queued)
+  failureReason     String?              @map("failure_reason") @db.Text
+  openedAt          DateTime?            @map("opened_at") @db.Timestamptz(6)
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization    Organization @relation("EmailAuditOrganizationIdRelation", fields: [organizationId], references: [id], onDelete: Cascade)
+  triggeredByUser User?        @relation("EmailAuditTriggeredByUserRelation", fields: [triggeredByUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([sourceType, sourceId])
+  @@index([status, organizationId])
+  @@index([createdAt, organizationId])
+  @@map("email_audits")
+}
+
+model Order {
+  id                    Int       @id @default(autoincrement())
+  organizationId        Int       @map("organization_id")
+
+  status                String    @default("pending") @db.VarChar(20)
+  orderType             String    @map("order_type") @db.VarChar(30)
+
+  firstName             String    @map("first_name") @db.VarChar(100)
+  lastName              String    @map("last_name") @db.VarChar(100)
+  email                 String    @db.VarChar(255)
+  phone                 String    @db.VarChar(20)
+  dateOfBirth           DateTime? @map("date_of_birth") @db.Date
+  gender                String?   @db.VarChar(20)
+  address               String?   @db.VarChar(500)
+  city                  String?   @db.VarChar(100)
+  state                 String?   @db.VarChar(10)
+  zipCode               String?   @map("zip_code") @db.VarChar(20)
+
+  dateOfInjury          DateTime? @map("date_of_injury") @db.Date
+  mechanismOfInjury     String?   @map("mechanism_of_injury") @db.VarChar(50)
+  caseType              String?   @map("case_type") @db.VarChar(50)
+
+  attorneyPartnerId     Int?      @map("attorney_partner_id")
+  attorneyFirm          String?   @map("attorney_firm") @db.VarChar(255)
+  attorneyName          String?   @map("attorney_name") @db.VarChar(255)
+  claimNumber           String?   @map("claim_number") @db.VarChar(100)
+  attorneyPhone         String?   @map("attorney_phone") @db.VarChar(20)
+  attorneyEmail         String?   @map("attorney_email") @db.VarChar(255)
+
+  referringProviderName String?   @map("referring_provider_name") @db.VarChar(255)
+  referringClinicName   String?   @map("referring_clinic_name") @db.VarChar(255)
+  referringNPI          String?   @map("referring_npi") @db.VarChar(50)
+  referringLicense      String?   @map("referring_license") @db.VarChar(50)
+
+  referringClinicId     Int?      @map("referring_clinic_id")
+  referringDoctorName   String?   @map("referring_doctor_name") @db.VarChar(255)
+
+  createdBy             Int?      @map("created_by")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  organization    Organization @relation("OrderOrganizationRelation", fields: [organizationId], references: [id])
+  attorneyPartner Partner?     @relation("OrderAttorneyPartnerRelation", fields: [attorneyPartnerId], references: [id])
+  referringClinic Clinic?      @relation("OrderReferringClinicRelation", fields: [referringClinicId], references: [id])
+  createdByUser   User?        @relation("OrderCreatedByRelation", fields: [createdBy], references: [id])
+
+  @@index([organizationId])
+  @@index([attorneyPartnerId])
+  @@index([referringClinicId])
+  @@index([deletedAt])
+  @@map("orders")
+}

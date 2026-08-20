@@ -1,0 +1,108 @@
+get:
+  tags: [Scheduling]
+  summary: Get calendar view
+  description: Returns appointments in a date range plus provider/date grouped structure.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: startDate
+      required: true
+      schema:
+        type: string
+        format: date
+    - in: query
+      name: endDate
+      required: true
+      schema:
+        type: string
+        format: date
+    - in: query
+      name: providerIds
+      required: false
+      description: Comma-separated provider IDs. Example `1,2,3`.
+      schema:
+        type: string
+  responses:
+    200:
+      description: Calendar retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      appointments:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                            title:
+                              type: string
+                            date:
+                              type: string
+                              format: date
+                            startTime:
+                              type: string
+                            endTime:
+                              type: string
+                            durationMinutes:
+                              type: integer
+                            status:
+                              type: string
+                            color:
+                              type: string
+                              nullable: true
+                            appointmentTypeId:
+                              type: integer
+                            providerId:
+                              type: integer
+                            clinicLocationId:
+                              type: integer
+                              nullable: true
+                            providerName:
+                              type: string
+                              nullable: true
+                            provider:
+                              type: object
+                              nullable: true
+                            clinicLocation:
+                              type: object
+                              nullable: true
+                            appointmentType:
+                              type: object
+                              nullable: true
+                            patient:
+                              type: object
+                              nullable: true
+                              properties:
+                                id:
+                                  type: integer
+                                firstName:
+                                  type: string
+                                lastName:
+                                  type: string
+                                phone:
+                                  type: string
+                                  nullable: true
+                      grouped:
+                        type: object
+                        additionalProperties:
+                          type: object
+                          additionalProperties:
+                            type: array
+                            items:
+                              type: object
+    400:
+      description: Invalid calendar query parameters
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

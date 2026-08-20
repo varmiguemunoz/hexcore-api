@@ -1,0 +1,91 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 1001
+  conversationId:
+    type: integer
+    example: 1
+  organizationId:
+    type: integer
+    example: 42
+  direction:
+    type: string
+    enum: [inbound, outbound]
+    example: outbound
+  channel:
+    type: string
+    enum: [sms, email, note, call]
+    example: sms
+  body:
+    type: string
+    example: "Your appointment is confirmed for Monday at 10am."
+  status:
+    type: string
+    enum: [pending, queued, sent, delivered, failed, read]
+    example: delivered
+  from:
+    type: string
+    example: "+13125550100"
+  to:
+    type: string
+    example: "+17735550142"
+  sentByUserId:
+    type: integer
+    nullable: true
+    example: 3
+  twilioMessageSid:
+    type: string
+    nullable: true
+    example: "SMxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+  sesMessageId:
+    type: string
+    nullable: true
+    example: null
+  failureReason:
+    type: string
+    nullable: true
+    example: null
+  readAt:
+    type: string
+    format: date-time
+    nullable: true
+  deliveredAt:
+    type: string
+    format: date-time
+    nullable: true
+  metadata:
+    type: object
+    nullable: true
+    description: Contains attachments array when the message has media.
+    properties:
+      attachments:
+        type: array
+        items:
+          type: object
+          properties:
+            url:
+              type: string
+              format: uri
+            filename:
+              type: string
+            contentType:
+              type: string
+            size:
+              type: integer
+  sentByUser:
+    nullable: true
+    type: object
+    properties:
+      id:
+        type: integer
+      firstName:
+        type: string
+      lastName:
+        type: string
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time

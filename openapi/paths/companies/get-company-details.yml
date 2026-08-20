@@ -1,0 +1,96 @@
+get:
+  tags: [Companies]
+  summary: Get company details
+  description: >
+    Returns detailed information for a single company including associations.
+    Scoped to the authenticated user's organization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Company ID
+  responses:
+    200:
+      description: Company details retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      companyName:
+                        type: string
+                      companyType:
+                        type: string
+                      website:
+                        type: string
+                      phone:
+                        type: string
+                      email:
+                        type: string
+                      address:
+                        type: string
+                      city:
+                        type: string
+                      state:
+                        type: string
+                      zipCode:
+                        type: string
+                      contactPersonName:
+                        type: string
+                      contactPersonTitle:
+                        type: string
+                      contactPersonEmail:
+                        type: string
+                      contactPersonPhone:
+                        type: string
+                      specialties:
+                        type: string
+                      practiceAreas:
+                        type: string
+                      establishedYear:
+                        type: integer
+                      employeeCount:
+                        type: string
+                      accountOwner:
+                        type: integer
+                      partnershipStatus:
+                        type: string
+                      partnershipStartDate:
+                        type: string
+                        format: date
+                      referralAgreement:
+                        type: boolean
+                      commissionRate:
+                        type: number
+                      paymentTerms:
+                        type: string
+                      contractDetails:
+                        type: string
+                      notes:
+                        type: string
+                      tags:
+                        type: string
+                      createdAt:
+                        type: string
+                        format: date-time
+                      updatedAt:
+                        type: string
+                        format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

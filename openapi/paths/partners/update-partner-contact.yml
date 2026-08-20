@@ -1,0 +1,77 @@
+patch:
+  tags: [Partners]
+  summary: Update partner contact section
+  description: >
+    Updates only contact section fields for a partner and syncs them with primary contact data.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Partner ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            mainPhone:
+              type: string
+              minLength: 2
+              maxLength: 50
+            generalEmail:
+              type: string
+              format: email
+              maxLength: 255
+              nullable: true
+            primaryAddress:
+              type: string
+              maxLength: 2000
+              nullable: true
+  responses:
+    200:
+      description: Partner contact updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Partner contact updated successfully
+                  data:
+                    type: object
+                    properties:
+                      contactInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          mainPhone:
+                            type: string
+                            nullable: true
+                          generalEmail:
+                            type: string
+                            nullable: true
+                          primaryAddress:
+                            type: string
+                            nullable: true
+                          updatedAt:
+                            type: string
+                            format: date-time
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

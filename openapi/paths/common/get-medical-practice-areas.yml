@@ -1,0 +1,49 @@
+get:
+  tags: [Common]
+  summary: Get medical practice areas
+  description: >
+    Returns all active global medical practice area catalog rows. These values
+    populate clinic specialty / practice area dropdowns in the clinic wizard
+    and clinic profile UI. Medical practice areas are shared across all
+    organizations and are not org-scoped.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Medical practice areas retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, code, name, displayOrder, active]
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        code:
+                          type: string
+                          example: chiropractic
+                        name:
+                          type: string
+                          example: Chiropractic
+                        displayOrder:
+                          type: integer
+                          example: 1
+                        active:
+                          type: boolean
+                          example: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

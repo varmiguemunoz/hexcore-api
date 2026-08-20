@@ -1,0 +1,97 @@
+post:
+  tags: [Auth]
+  summary: Verify MFA Challenge
+  description: >
+    After a successful login for an MFA-enrolled user, a `tempToken` is returned
+    instead of a session. Submit that token along with the 6-digit TOTP code from
+    the user's authenticator app to receive a full session.
+
+    The `tempToken` expires in **5 minutes**. It is single-use — once verified it
+    is invalidated regardless of outcome.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [tempToken, otp]
+          properties:
+            tempToken:
+              type: string
+              description: Temporary MFA token received from the login response.
+              example: "550e8400-e29b-41d4-a716-446655440000"
+            otp:
+              type: string
+              minLength: 6
+              maxLength: 6
+              pattern: '^\d{6}$'
+              description: 6-digit TOTP code from the authenticator app.
+              example: "123456"
+  responses:
+    200:
+      description: MFA verified — full session issued.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                        description: JWT session token.
+                      refreshToken:
+                        type: string
+                        description: Cognito refresh token.
+                      user:
+                        $ref: '../../components/schemas/UserProfile.yaml'
+                      organization:
+                        $ref: '../../components/schemas/OrganizationSummary.yaml'
+                      permissions:
+                        type: array
+                        items:
+                          type: string
+                        example: ["leads.view", "cases.view"]
+                      roleKey:
+                        type: string
+                        example: "admin"
+                      roleLabel:
+                        type: string
+                        example: "admin"
+    400:
+      description: Invalid or expired OTP code.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: MFA_INVALID_OTP
+              message:
+                type: string
+                example: "Invalid or expired OTP code."
+    401:
+      description: Temp token expired or invalid.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: false
+              code:
+                type: string
+                example: INVALID_MFA_TOKEN
+              message:
+                type: string
+                example: "MFA session has expired or is invalid. Please log in again."
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

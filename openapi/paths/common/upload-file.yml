@@ -1,0 +1,48 @@
+post:
+  tags: [Common]
+  summary: Upload file
+  description: >
+    Uploads a file associated with an entity (lead, case, contact, or company).
+    File is categorized by type.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [entityType, entityId]
+          properties:
+            entityType:
+              type: string
+              enum: [lead, case, contact, company]
+              example: case
+            entityId:
+              type: integer
+              description: ID of the related entity
+            category:
+              type: string
+              enum: [document, image, contract, medical, legal, other]
+              default: document
+  responses:
+    200:
+      description: File uploaded successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: File uploaded successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

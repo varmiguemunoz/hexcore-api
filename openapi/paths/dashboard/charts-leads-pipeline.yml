@@ -1,0 +1,36 @@
+get:
+  tags: [Dashboard]
+  summary: Get leads pipeline chart data
+  description: >
+    Returns chart data for leads pipeline visualization.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: query
+      name: timeframe
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 365
+        default: 30
+      description: Timeframe in days
+  responses:
+    200:
+      description: Leads pipeline chart data retrieved
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    description: Leads pipeline chart data
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

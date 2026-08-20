@@ -1,0 +1,68 @@
+type: object
+properties:
+  id:
+    type: integer
+    example: 7
+  organizationId:
+    type: integer
+    example: 42
+  type:
+    type: string
+    enum: [individual, business, personal, clinic, partner]
+    example: individual
+  firstName:
+    type: string
+    example: "Maria"
+  lastName:
+    type: string
+    nullable: true
+    example: "Lopez"
+  email:
+    type: string
+    format: email
+    example: "maria.lopez@example.com"
+  phone:
+    type: string
+    nullable: true
+    example: "+17735550142"
+  companyName:
+    type: string
+    nullable: true
+    example: null
+  tags:
+    nullable: true
+    description: Flexible JSON tags assigned to this contact.
+  notes:
+    type: string
+    nullable: true
+    maxLength: 2000
+    example: null
+  dndSms:
+    type: boolean
+    example: false
+    description: Do-not-disturb flag for SMS channel.
+  dndEmail:
+    type: boolean
+    example: false
+    description: Do-not-disturb flag for email channel.
+  dndCalls:
+    type: boolean
+    example: false
+    description: Do-not-disturb flag for voice calls.
+  dndAi:
+    type: boolean
+    example: false
+    description: Do-not-disturb flag for AI-initiated messages.
+  active:
+    type: boolean
+    example: true
+  lastActivity:
+    type: string
+    format: date-time
+    nullable: true
+  createdAt:
+    type: string
+    format: date-time
+  updatedAt:
+    type: string
+    format: date-time

@@ -1,0 +1,85 @@
+get:
+  tags: [Communications A2P]
+  summary: Get A2P registration status
+  description: >
+    Returns the current A2P 10DLC registration record for the organization.
+    Returns `null` in `data` if no registration has been started yet.
+
+    **Polling for brand approval:** After submitting `POST /a2p/register`, the brand
+    goes through TCR review which can take minutes to days. Call this endpoint
+    periodically to check `brandStatus`. When the brand transitions to `APPROVED`,
+    the campaign is automatically registered and `status` transitions to `ACTIVE`.
+
+    **Status meanings:**
+    - `SUBMITTING` — registration steps are in progress
+    - `PENDING_BRAND_APPROVAL` — brand submitted to TCR, awaiting review
+    - `ACTIVE` — fully registered; messaging service and phone number are ready
+    - `FAILED` — one of the Twilio steps failed; see `errorMessage`
+    - `CAMPAIGN_FAILED` — brand was approved but campaign registration failed; see `errorMessage`
+
+    Requires the `manage_a2p_registration` permission.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    '200':
+      description: Registration record retrieved successfully (or null if none exists)
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    nullable: true
+                    allOf:
+                      - $ref: '../../components/schemas/A2pRegistration.yaml'
+          examples:
+            pending:
+              summary: Brand awaiting TCR approval
+              value:
+                success: true
+                status: 200
+                message: "OK"
+                data:
+                  id: 1
+                  organizationId: 42
+                  status: PENDING_BRAND_APPROVAL
+                  brandStatus: PENDING
+                  phoneNumber: "+13125550100"
+                  messagingServiceSid: "MGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  campaignSid: null
+                  errorMessage: null
+                errors: []
+            active:
+              summary: Fully registered and active
+              value:
+                success: true
+                status: 200
+                message: "OK"
+                data:
+                  id: 1
+                  organizationId: 42
+                  status: ACTIVE
+                  brandStatus: APPROVED
+                  phoneNumber: "+13125550100"
+                  messagingServiceSid: "MGxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  campaignSid: "QExxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  errorMessage: null
+                errors: []
+            none:
+              summary: No registration started
+              value:
+                success: true
+                status: 200
+                message: "OK"
+                data: null
+                errors: []
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,57 @@
+# Dependencies
+node_modules
+npm-debug.log
+pnpm-debug.log
+yarn-error.log
+
+# Development files
+.git
+.github
+.gitignore
+.gitattributes
+
+# Documentation
+README.md
+docs
+*.md
+*.txt
+IMPLEMENTATION_PLAN.md
+understanding.txt
+todo.txt
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Testing
+tests
+*.test.js
+*.spec.js
+coverage
+
+# Logs
+logs
+*.log
+
+# Environment files (should be injected at runtime)
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+tmp
+temp
+*.tmp
+
+# Agent messages
+agent-message
+
+# Nginx (if not needed in container)
+nginx

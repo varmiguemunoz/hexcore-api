@@ -1,0 +1,961 @@
+openapi: 3.0.3
+info:
+  title: hexcore API
+  version: 1.0.0
+  description: API documentation for hexcore
+servers:
+  - url: http://localhost:3000
+    description: Local
+  - url: https://app.hexcore.ai
+    description: Production
+  - url: https://app.dev.hexcore.ai
+    description: Dev
+  - url: https://app.stage.hexcore.ai
+    description: Stage
+tags:
+  - name: Auth
+    description: Authentication Module
+  - name: Users
+    description: Users Module
+  - name: Organizations
+    description: Organizations Module
+  - name: Roles
+    description: Roles Module
+  - name: Permissions
+    description: Permissions Module
+  - name: Leads
+    description: Leads Module
+  - name: Cases
+    description: Cases Module
+  - name: Contacts
+    description: Contacts Module
+  - name: Companies
+    description: Companies Module
+  - name: Partners
+    description: Partners Module
+  - name: Clinics
+    description: Clinics Module
+  - name: Settings
+    description: Settings Module
+  - name: Dashboard
+    description: Dashboard Module
+  - name: Common
+    description: Common Module
+  - name: Notifications
+    description: Notifications Module
+  - name: Scheduling
+    description: Scheduling Module
+  - name: SOAP Notes
+    description: SOAP Notes Module
+  - name: Walk-in
+    description: Walk-in Check-in Queue (location-based, iPad kiosk)
+  - name: Walk-in Devices
+    description: Walk-in iPad device management (admin)
+  - name: Communications
+    description: Conversations, messages, contacts, full-text search and voice calls
+  - name: Communications A2P
+    description: A2P 10DLC registration, phone number provisioning and brand status polling
+  - name: Email Audit
+    description: Email delivery tracking and Paubox webhook events
+paths:
+  # ── Walk-in ─────────────────────────────────────────────────────────────
+  /api/v1/walkin/check-in:
+    post:
+      tags: [Walk-in]
+      summary: Patient check-in from iPad
+      security:
+        - walkinToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [firstName, phone]
+              properties:
+                firstName: { type: string, maxLength: 100 }
+                lastName: { type: string, maxLength: 100, nullable: true }
+                phone: { type: string, minLength: 7, maxLength: 20 }
+                reasonForVisit: { type: string, maxLength: 1000, nullable: true }
+      responses:
+        '201':
+          description: Checked in
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '429':
+          description: Too many requests
+
+  /api/v1/walkin/queue:
+    get:
+      tags: [Walk-in]
+      summary: List walk-in queue entries
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: clinicLocationId
+          schema: { type: integer }
+        - in: query
+          name: providerId
+          schema: { type: integer }
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [waiting, in_service, completed, cancelled, no_show, all]
+        - in: query
+          name: page
+          schema: { type: integer, default: 1, minimum: 1 }
+        - in: query
+          name: limit
+          schema: { type: integer, default: 50, minimum: 1, maximum: 200 }
+      responses:
+        '200':
+          description: Queue list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          count: { type: integer }
+                          page: { type: integer }
+                          limit: { type: integer }
+                          items:
+                            type: array
+                            items: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/v1/walkin/{id}/call:
+    post:
+      tags: [Walk-in]
+      summary: Mark walk-in as called (waiting → in_service)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                providerId: { type: integer, nullable: true }
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/walkin/{id}/complete:
+    post:
+      tags: [Walk-in]
+      summary: Complete walk-in (in_service → completed)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                resultingAppointmentId:
+                  type: integer
+                  description: Optionally link to an existing appointment
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/walkin/{id}/cancel:
+    post:
+      tags: [Walk-in]
+      summary: Cancel walk-in
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 255, nullable: true }
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/walkin/{id}/no-show:
+    post:
+      tags: [Walk-in]
+      summary: Mark walk-in as no-show
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/walkin/{id}/assign-patient:
+    post:
+      tags: [Walk-in]
+      summary: Link walk-in to an existing patient
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId]
+              properties:
+                patientId: { type: integer }
+      responses:
+        '200':
+          description: Updated entry
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/walkin/{id}/create-lead:
+    post:
+      tags: [Walk-in]
+      summary: Create Patient + Lead from walk-in entry
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patient]
+              properties:
+                patient:
+                  type: object
+                  required: [firstName, email, phone]
+                  properties:
+                    firstName: { type: string, maxLength: 100 }
+                    lastName: { type: string, maxLength: 100, nullable: true }
+                    email: { type: string, format: email }
+                    phone: { type: string, minLength: 7, maxLength: 20 }
+                    gender:
+                      type: string
+                      enum: [male, female, others]
+                    dateOfBirth: { type: string, format: date }
+                    state: { type: string, maxLength: 50 }
+      responses:
+        '201':
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data: { $ref: '#/components/schemas/WalkinQueueEntry' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Walk-in already has linked lead
+
+  # ── Walk-in Devices (admin) ────────────────────────────────────────────
+  /api/v1/walkin-devices:
+    get:
+      tags: [Walk-in Devices]
+      summary: List walk-in devices
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: query
+          name: clinicLocationId
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Device list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/WalkinDevice' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+    post:
+      tags: [Walk-in Devices]
+      summary: Create walk-in device — returns raw token ONCE
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clinicLocationId]
+              properties:
+                clinicLocationId: { type: integer }
+                label: { type: string, maxLength: 100, nullable: true }
+      responses:
+        '201':
+          description: Device created. **Raw token is returned ONCE and cannot be retrieved again.**
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        allOf:
+                          - $ref: '#/components/schemas/WalkinDevice'
+                          - type: object
+                            properties:
+                              token:
+                                type: string
+                                description: Raw 64-char hex token. Show admin once. Never stored in plain text.
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/walkin-devices/{id}:
+    delete:
+      tags: [Walk-in Devices]
+      summary: Revoke walk-in device
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Device revoked
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          id: { type: integer }
+                          status: { type: string, enum: [revoked] }
+                          revokedAt: { type: string, format: date-time }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/v1/auth/create-user:
+    $ref: './paths/auth/create-user.yml'
+  /api/v1/auth/company-setup:
+    $ref: './paths/auth/company-setup.yml'
+  /api/v1/auth/login:
+    $ref: './paths/auth/login.yml'
+  /api/v1/auth/forgot-password:
+    $ref: './paths/auth/forgot-password.yml'
+  /api/v1/auth/reset-password:
+    $ref: './paths/auth/reset-password.yml'
+  /api/v1/auth/verify-reset-token:
+    $ref: './paths/auth/verify-reset-token.yml'
+  /api/v1/auth/logout:
+    $ref: './paths/auth/logout.yml'
+  /api/v1/auth/verify:
+    $ref: './paths/auth/verify.yml'
+  /api/v1/auth/verify-invite-token:
+    $ref: './paths/auth/verify-invite-token.yml'
+  /api/v1/auth/accept-invite:
+    $ref: './paths/auth/accept-invite.yml'
+  /api/v1/auth/send-token:
+    $ref: './paths/auth/send-token.yml'
+  /api/v1/auth/verify-token:
+    $ref: './paths/auth/verify-token.yml'
+  /api/v1/auth/resend-verification-code:
+    $ref: './paths/auth/resend-verification-code.yml'
+  /api/v1/auth/resend-forgot-password-code:
+    $ref: './paths/auth/resend-forgot-password-code.yml'
+  /api/v1/auth/refresh-session:
+    $ref: './paths/auth/refresh-session.yml'
+  /api/v1/auth/mfa/challenge/verify:
+    $ref: './paths/auth/verify-mfa-challenge.yml'
+  /api/v1/auth/mfa/enroll/setup:
+    $ref: './paths/auth/setup-mfa-enrollment.yml'
+  /api/v1/auth/mfa/enroll/verify:
+    $ref: './paths/auth/verify-mfa-enrollment.yml'
+
+  /api/v1/users/email/magic-link:
+    $ref: './paths/users/email-magic-link.yml'
+  /api/v1/users/email/magic-link/verify:
+    $ref: './paths/users/email-magic-link-verify.yml'
+  /api/v1/users/logout:
+    $ref: './paths/users/logout.yml'
+  /api/v1/users/select-organization:
+    $ref: './paths/users/select-organization.yml'
+  /api/v1/users/profile-img:
+    $ref: './paths/users/profile-img.yml'
+  /api/v1/users/me:
+    $ref: './paths/users/get-user-me.yml'
+
+  /api/v1/leads:
+    $ref: './paths/leads/get-leads.yml'
+  /api/v1/leads/{id}:
+    $ref: './paths/leads/update-lead.yml'
+  /api/v1/leads/{id}/hierarchy:
+    $ref: './paths/leads/get-lead-hierarchy.yml'
+  /api/v1/leads/{id}/patient:
+    $ref: './paths/leads/update-lead-patient.yml'
+  /api/v1/leads/{id}/intake:
+    $ref: './paths/leads/update-lead-intake.yml'
+  /api/v1/leads/{id}/status:
+    $ref: './paths/leads/update-lead-status.yml'
+  /api/v1/leads/{id}/convert:
+    $ref: './paths/leads/convert-lead-to-case.yml'
+  /api/v1/leads/search-contacts:
+    $ref: './paths/leads/search-contacts.yml'
+  /api/v1/leads/sources:
+    $ref: './paths/leads/get-lead-sources.yml'
+  /api/v1/leads/referral-sources:
+    $ref: './paths/leads/get-referral-sources.yml'
+  /api/v1/leads/referral-sources/quick:
+    $ref: './paths/leads/create-quick-referral-source.yml'
+
+  /api/v1/organizations:
+    $ref: './paths/organizations/create-organization.yml'
+  /api/v1/organizations/update:
+    $ref: './paths/organizations/update-organization.yml'
+  /api/v1/organizations/{organizationId}:
+    $ref: './paths/organizations/delete-organization.yml'
+
+  /api/v1/clinics:
+    $ref: './paths/clinics/get-clinics.yml'
+  /api/v1/clinics/{id}:
+    $ref: './paths/clinics/get-clinic-by-id.yml'
+  /api/v1/clinics/{id}/provider:
+    $ref: './paths/clinics/update-clinic-provider.yml'
+  /api/v1/clinics/{id}/location:
+    $ref: './paths/clinics/update-clinic-location.yml'
+  /api/v1/clinics/{id}/practice-areas:
+    $ref: './paths/clinics/update-clinic-practice-areas.yml'
+
+  /api/v1/partners:
+    $ref: './paths/partners/get-partners.yml'
+  /api/v1/partners/bulk-delete:
+    $ref: './paths/partners/bulk-delete-partners.yml'
+  /api/v1/partners/{id}:
+    $ref: './paths/partners/update-partner.yml'
+  /api/v1/partners/{id}/hierarchy:
+    $ref: './paths/partners/get-partner-hierarchy.yml'
+  /api/v1/partners/{id}/organization:
+    $ref: './paths/partners/update-partner-organization.yml'
+  /api/v1/partners/{id}/contact:
+    $ref: './paths/partners/update-partner-contact.yml'
+  /api/v1/partners/{id}/profile:
+    $ref: './paths/partners/update-partner-profile.yml'
+  /api/v1/partners/{id}/referral-stats:
+    $ref: './paths/partners/get-partner-referral-stats.yml'
+
+  /api/v1/permissions:
+    $ref: './paths/permissions/get-all-permissions.yml'
+  /api/v1/permissions/role/{roleId}:
+    $ref: './paths/permissions/get-role-permissions.yml'
+  /api/v1/permissions/assign:
+    $ref: './paths/permissions/assign-permissions.yml'
+  /api/v1/permissions/revoke:
+    $ref: './paths/permissions/revoke-permissions.yml'
+  /api/v1/permissions/check-access:
+    $ref: './paths/permissions/check-access.yml'
+
+  /api/v1/companies/types:
+    $ref: './paths/companies/get-company-types.yml'
+  /api/v1/companies/statuses:
+    $ref: './paths/companies/get-partnership-statuses.yml'
+  /api/v1/companies/search:
+    $ref: './paths/companies/search-companies.yml'
+  /api/v1/companies:
+    $ref: './paths/companies/get-companies.yml'
+  /api/v1/companies/{id}:
+    $ref: './paths/companies/get-company-details.yml'
+  /api/v1/companies/create:
+    $ref: './paths/companies/create-company.yml'
+  /api/v1/companies/{id}/update:
+    $ref: './paths/companies/update-company.yml'
+  /api/v1/companies/{id}/delete:
+    $ref: './paths/companies/delete-company.yml'
+  /api/v1/companies/{id}/status:
+    $ref: './paths/companies/update-company-status.yml'
+  /api/v1/companies/{id}/interactions:
+    $ref: './paths/companies/add-company-interaction.yml'
+  /api/v1/companies/{id}/stats:
+    $ref: './paths/companies/get-company-stats.yml'
+  /api/v1/companies/{id}/referrals:
+    $ref: './paths/companies/get-company-referrals.yml'
+
+  /api/v1/contacts/types:
+    $ref: './paths/contacts/get-contact-types.yml'
+  /api/v1/contacts/company-types:
+    $ref: './paths/contacts/get-company-types.yml'
+  /api/v1/contacts/attorneys:
+    $ref: './paths/contacts/get-attorneys.yml'
+  /api/v1/contacts/search:
+    $ref: './paths/contacts/search-contacts.yml'
+  /api/v1/contacts:
+    $ref: './paths/contacts/get-contacts.yml'
+  /api/v1/contacts/{id}:
+    $ref: './paths/contacts/get-contact-details.yml'
+  /api/v1/contacts/personal:
+    $ref: './paths/contacts/create-personal-contact.yml'
+  /api/v1/contacts/business:
+    $ref: './paths/contacts/create-business-contact.yml'
+  /api/v1/contacts/{id}/interactions:
+    $ref: './paths/contacts/add-contact-interaction.yml'
+
+  /api/v1/dashboard/stats:
+    $ref: './paths/dashboard/get-stats.yml'
+  /api/v1/dashboard/activity:
+    $ref: './paths/dashboard/get-activity.yml'
+  /api/v1/dashboard/quick-actions:
+    $ref: './paths/dashboard/get-quick-actions.yml'
+  /api/v1/dashboard/charts/leads-pipeline:
+    $ref: './paths/dashboard/charts-leads-pipeline.yml'
+  /api/v1/dashboard/charts/cases-status:
+    $ref: './paths/dashboard/charts-cases-status.yml'
+  /api/v1/dashboard/charts/revenue-trends:
+    $ref: './paths/dashboard/charts-revenue-trends.yml'
+  /api/v1/dashboard/charts/referral-sources:
+    $ref: './paths/dashboard/charts-referral-sources.yml'
+  /api/v1/dashboard/charts/team-performance:
+    $ref: './paths/dashboard/charts-team-performance.yml'
+  /api/v1/dashboard/charts/conversion-funnel:
+    $ref: './paths/dashboard/charts-conversion-funnel.yml'
+  /api/v1/dashboard/analytics/lead-sources:
+    $ref: './paths/dashboard/analytics-lead-sources.yml'
+  /api/v1/dashboard/analytics/case-outcomes:
+    $ref: './paths/dashboard/analytics-case-outcomes.yml'
+  /api/v1/dashboard/tasks:
+    $ref: './paths/dashboard/get-tasks.yml'
+  /api/v1/dashboard/notifications:
+    $ref: './paths/dashboard/get-notifications.yml'
+  /api/v1/dashboard/notifications/{id}/read:
+    $ref: './paths/dashboard/mark-notification-read.yml'
+  /api/v1/dashboard/export:
+    $ref: './paths/dashboard/export-data.yml'
+
+  /api/v1/notifications:
+    $ref: './paths/notifications/get-notifications.yml'
+  /api/v1/notifications/mark-all-read:
+    $ref: './paths/notifications/mark-all-read.yml'
+  /api/v1/notifications/{notificationId}/read:
+    $ref: './paths/notifications/mark-as-read.yml'
+
+  /api/v1/scheduling:
+    $ref: './paths/scheduling/appointments.yml'
+  /api/v1/scheduling/providers:
+    $ref: './paths/scheduling/providers.yml'
+  /api/v1/scheduling/providers/{id}:
+    $ref: './paths/scheduling/provider-by-id.yml'
+  /api/v1/scheduling/calendar:
+    $ref: './paths/scheduling/get-calendar.yml'
+  /api/v1/scheduling/check-conflict:
+    $ref: './paths/scheduling/check-conflict.yml'
+  /api/v1/scheduling/{id}:
+    $ref: './paths/scheduling/appointment-by-id.yml'
+  /api/v1/scheduling/{id}/status:
+    $ref: './paths/scheduling/update-appointment-status.yml'
+  /api/v1/scheduling/{id}/reschedule:
+    $ref: './paths/scheduling/reschedule-appointment.yml'
+  /api/v1/scheduling/clinic-locations:
+    $ref: './paths/scheduling/clinic-locations.yml'
+  /api/v1/scheduling/clinic-locations/{id}:
+    $ref: './paths/scheduling/clinic-location-by-id.yml'
+  /api/v1/scheduling/appointment-types:
+    $ref: './paths/scheduling/appointment-types.yml'
+  /api/v1/scheduling/appointment-types/{id}:
+    $ref: './paths/scheduling/appointment-type-by-id.yml'
+
+  /api/v1/cases/soap-templates:
+    $ref: './paths/soap/get-soap-templates.yml'
+  /api/v1/cases/{id}/soap-notes:
+    $ref: './paths/soap/soap-notes.yml'
+  /api/v1/cases/{id}/soap-notes/{noteId}:
+    $ref: './paths/soap/soap-note.yml'
+  /api/v1/cases/{id}/soap-notes/{noteId}/finalize:
+    $ref: './paths/soap/finalize-soap-note.yml'
+  /api/v1/cases/{id}/soap-notes/{noteId}/amend:
+    $ref: './paths/soap/amend-soap-note.yml'
+
+  /api/v1/cases/types:
+    $ref: './paths/cases/get-case-types.yml'
+  /api/v1/cases/incident-types:
+    $ref: './paths/cases/get-incident-types.yml'
+  /api/v1/cases/treatment-types:
+    $ref: './paths/cases/get-treatment-types.yml'
+  /api/v1/cases:
+    $ref: './paths/cases/get-cases.yml'
+  /api/v1/cases/{id}:
+    $ref: './paths/cases/get-case-details.yml'
+  /api/v1/cases/{id}/hierarchy:
+    $ref: './paths/cases/get-case-hierarchy.yml'
+  /api/v1/cases/{id}/patient:
+    $ref: './paths/cases/update-case-patient.yml'
+  /api/v1/cases/{id}/details:
+    $ref: './paths/cases/update-case-details.yml'
+  /api/v1/cases/{id}/treatment:
+    $ref: './paths/cases/update-case-treatment.yml'
+  /api/v1/cases/{id}/status:
+    $ref: './paths/cases/update-case-status.yml'
+  /api/v1/cases/{id}/financial:
+    $ref: './paths/cases/update-case-financial.yml'
+  /api/v1/cases/{id}/archive:
+    $ref: './paths/cases/archive-case.yml'
+  /api/v1/cases/{id}/restore:
+    $ref: './paths/cases/restore-case.yml'
+  /api/v1/cases/{id}/notes:
+    $ref: './paths/cases/add-case-note.yml'
+  /api/v1/cases/{id}/lien-negotiations:
+    $ref: './paths/cases/lien-negotiations.yml'
+  /api/v1/cases/{id}/lien-negotiations/{negotiationId}:
+    $ref: './paths/cases/lien-negotiation.yml'
+  /api/v1/cases/{id}/lien-negotiations/{negotiationId}/approve:
+    $ref: './paths/cases/approve-lien-negotiation.yml'
+
+  /api/v1/common/states:
+    $ref: './paths/common/get-states.yml'
+  /api/v1/common/countries:
+    $ref: './paths/common/get-countries.yml'
+  /api/v1/common/referral-sources:
+    $ref: './paths/common/get-referral-sources.yml'
+  /api/v1/common/marketing-channels:
+    $ref: './paths/common/get-marketing-channels.yml'
+  /api/v1/common/file-categories:
+    $ref: './paths/common/get-file-categories.yml'
+  /api/v1/common/lead-statuses:
+    $ref: './paths/common/get-lead-statuses.yml'
+  /api/v1/common/case-statuses:
+    $ref: './paths/common/get-case-statuses.yml'
+  /api/v1/common/injury-types:
+    $ref: './paths/common/get-injury-types.yml'
+  /api/v1/common/practice-areas:
+    $ref: './paths/common/get-practice-areas.yml'
+  /api/v1/common/medical-practice-areas:
+    $ref: './paths/common/get-medical-practice-areas.yml'
+  /api/v1/common/activity-types:
+    $ref: './paths/common/get-activity-types.yml'
+  /api/v1/common/system-info:
+    $ref: './paths/common/get-system-info.yml'
+  /api/v1/common/search:
+    $ref: './paths/common/search.yml'
+  /api/v1/common/upload:
+    $ref: './paths/common/upload-file.yml'
+  /api/v1/common/upload-file:
+    $ref: './paths/common/upload-file-s3.yml'
+  /api/v1/common/import/leads:
+    $ref: './paths/common/import-leads-csv.yml'
+  /api/v1/common/import/cases:
+    $ref: './paths/common/import-cases-csv.yml'
+  /api/v1/common/import/partners:
+    $ref: './paths/common/import-partners-csv.yml'
+  /api/v1/common/import/clinics:
+    $ref: './paths/common/import-clinics-csv.yml'
+  /api/v1/common/validate-email:
+    $ref: './paths/common/validate-email.yml'
+  /api/v1/common/validate-phone:
+    $ref: './paths/common/validate-phone.yml'
+  /api/v1/common/notifications/read-all:
+    $ref: './paths/common/mark-all-notifications-read.yml'
+  /api/v1/common/proxy-image:
+    $ref: './paths/common/proxy-image.yml'
+  /api/v1/common/files/{id}:
+    $ref: './paths/common/delete-file.yml'
+
+  /api/v1/role:
+    $ref: './paths/roles/get-all-roles.yml'
+  /api/v1/role/assign-user:
+    $ref: './paths/roles/assign-role-to-user.yml'
+  /api/v1/role/{roleId}:
+    $ref: './paths/roles/get-role.yml'
+
+  /api/v1/settings/users/roles:
+    $ref: './paths/settings/get-user-roles.yml'
+  /api/v1/settings/users/departments:
+    $ref: './paths/settings/get-user-departments.yml'
+  /api/v1/settings/organization:
+    $ref: './paths/settings/get-organization-settings.yml'
+  /api/v1/settings/users:
+    $ref: './paths/settings/get-users.yml'
+  /api/v1/settings/users/{id}:
+    $ref: './paths/settings/update-user.yml'
+  /api/v1/settings/users/{id}/status:
+    $ref: './paths/settings/update-user-status.yml'
+  /api/v1/settings/users/{id}/resend-invite:
+    $ref: './paths/settings/resend-user-invitation.yml'
+
+  # ── Communications ────────────────────────────────────────────────────
+  /api/v1/communications/conversations:
+    $ref: './paths/communications/get-conversations.yml'
+  /api/v1/communications/conversations/{id}:
+    $ref: './paths/communications/get-conversation-by-id.yml'
+  /api/v1/communications/conversations/{id}/messages:
+    $ref: './paths/communications/send-message.yml'
+  /api/v1/communications/conversations/{id}/notes:
+    $ref: './paths/communications/add-conversation-note.yml'
+  /api/v1/communications/conversations/{id}/notes/{noteId}:
+    $ref: './paths/communications/update-conversation-note.yml'
+  /api/v1/communications/conversations/{id}/tags:
+    $ref: './paths/communications/update-conversation-tags.yml'
+  /api/v1/communications/conversations/{id}/read:
+    $ref: './paths/communications/mark-conversation-read.yml'
+  /api/v1/communications/conversations/{id}/status:
+    $ref: './paths/communications/update-conversation-status.yml'
+  /api/v1/communications/contacts:
+    $ref: './paths/communications/get-contacts.yml'
+  /api/v1/communications/contacts/{id}:
+    $ref: './paths/communications/get-contact-by-id.yml'
+  /api/v1/communications/contacts/{id}/dnd:
+    $ref: './paths/communications/update-contact-dnd.yml'
+  /api/v1/communications/search:
+    $ref: './paths/communications/search.yml'
+  /api/v1/communications/calls/contact:
+    $ref: './paths/communications/make-call-to-contact.yml'
+  /api/v1/communications/calls/lead:
+    $ref: './paths/communications/make-call-to-lead.yml'
+  /api/v1/communications/attachments/upload:
+    $ref: './paths/communications/upload-attachments.yml'
+
+  # ── Communications A2P ────────────────────────────────────────────────
+  /api/v1/communications/a2p/phone-numbers:
+    $ref: './paths/communications/get-available-phone-numbers.yml'
+  /api/v1/communications/a2p/register:
+    $ref: './paths/communications/register-a2p.yml'
+  /api/v1/communications/a2p/registration:
+    $ref: './paths/communications/get-a2p-registration.yml'
+  /api/v1/communications/a2p/mock/register:
+    $ref: './paths/communications/register-mock-a2p.yml'
+
+  # ── Email Audit ──────────────────────────────────────────────────────────
+  /api/v1/email-audit/webhooks/paubox/{secret}:
+    $ref: './paths/email-audit/paubox-webhook.yml'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    walkinToken:
+      type: apiKey
+      in: header
+      name: X-Walkin-Token
+      description: Raw walk-in device token issued by `POST /api/v1/walkin-devices`. Sent on every kiosk request.
+  parameters:
+    AuthorizationHeader:
+      $ref: './components/parameters/AuthorizationHeader.yaml'
+  responses:
+    Unauthorized:
+      $ref: './components/responses/Unauthorized.yaml'
+    Forbidden:
+      $ref: './components/responses/Forbidden.yaml'
+    ValidationError:
+      $ref: './components/responses/ValidationError.yaml'
+    NotFound:
+      $ref: './components/responses/NotFound.yaml'
+    ServerError:
+      $ref: './components/responses/ServerError.yaml'
+  schemas:
+    BusinessHourSlotInline:
+      type: object
+      required: [from, to, isOpen]
+      properties:
+        from:
+          type: string
+          pattern: '^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$'
+          example: '09:00 AM'
+        to:
+          type: string
+          pattern: '^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$'
+          example: '05:00 PM'
+        isOpen:
+          type: boolean
+          example: true
+    ApiResponse:
+      $ref: './components/schemas/ApiResponse.yaml'
+    ErrorItem:
+      $ref: './components/schemas/ErrorItem.yaml'
+    CommConversation:
+      $ref: './components/schemas/CommConversation.yaml'
+    CommMessage:
+      $ref: './components/schemas/CommMessage.yaml'
+    CommContact:
+      $ref: './components/schemas/CommContact.yaml'
+    A2pRegistration:
+      $ref: './components/schemas/A2pRegistration.yaml'
+    WalkinQueueEntry:
+      type: object
+      properties:
+        id: { type: integer }
+        organizationId: { type: integer }
+        clinicLocationId: { type: integer }
+        providerId: { type: integer, nullable: true }
+        patientId: { type: integer, nullable: true }
+        leadId: { type: integer, nullable: true }
+        guestFirstName: { type: string, nullable: true }
+        guestLastName: { type: string, nullable: true }
+        guestPhone: { type: string, nullable: true }
+        status:
+          type: string
+          enum: [waiting, in_service, completed, cancelled, no_show]
+        checkInAt: { type: string, format: date-time }
+        calledAt: { type: string, format: date-time, nullable: true }
+        serviceStartedAt: { type: string, format: date-time, nullable: true }
+        completedAt: { type: string, format: date-time, nullable: true }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+        cancellationReason: { type: string, nullable: true }
+        resultingAppointmentId: { type: integer, nullable: true }
+        reasonForVisit: { type: string, nullable: true }
+        checkInSource: { type: string, example: ipad }
+        patient:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            firstName: { type: string }
+            lastName: { type: string }
+            phone: { type: string, nullable: true }
+            email: { type: string, nullable: true }
+        lead:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            statusId: { type: integer }
+        provider:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            name: { type: string }
+        clinicLocation:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            name: { type: string }
+        resultingAppointment:
+          type: object
+          nullable: true
+          properties:
+            id: { type: integer }
+            appointmentDate: { type: string, format: date, nullable: true }
+            startTime: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    WalkinDevice:
+      type: object
+      properties:
+        id: { type: integer }
+        clinicLocationId: { type: integer }
+        clinicLocationName: { type: string, nullable: true }
+        label: { type: string, nullable: true }
+        status:
+          type: string
+          enum: [active, revoked]
+        lastSeenAt: { type: string, format: date-time, nullable: true }
+        revokedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }

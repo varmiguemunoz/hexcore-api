@@ -1,0 +1,55 @@
+get:
+  tags: [Common]
+  summary: Get lead statuses
+  description: >
+    Returns all active global lead status catalog rows. These values populate
+    lead status dropdowns and kanban board columns. Lead statuses are shared
+    across all organizations and are not org-scoped.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Lead statuses retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, code, name, color, displayOrder, isSystem, active]
+                      properties:
+                        id:
+                          type: integer
+                          example: 1
+                        code:
+                          type: string
+                          example: new_lead
+                        name:
+                          type: string
+                          example: New Lead
+                        color:
+                          type: string
+                          description: Hex color code for UI badge rendering
+                          example: '#3B82F6'
+                        displayOrder:
+                          type: integer
+                          example: 0
+                        isSystem:
+                          type: boolean
+                          example: true
+                        active:
+                          type: boolean
+                          example: true
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

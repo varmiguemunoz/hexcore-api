@@ -1,0 +1,37 @@
+get:
+  tags: [Settings]
+  summary: Get user departments for dropdown
+  description: >
+    Returns the list of available departments for dropdowns.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: User departments retrieved successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                        - Administration
+                        - Case Management
+                        - Lead Generation
+                        - Client Relations
+                        - Legal
+                        - Medical
+                        - Finance
+                        - IT
+                        - Other
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

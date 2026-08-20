@@ -1,0 +1,42 @@
+post:
+  tags: [Users]
+  summary: Send email magic link
+  description: >
+    Sends a magic link OTP to the user's email for passwordless sign-in.
+    If the user doesn't exist, creates one automatically.
+    In LOCAL/DEV environments the OTP defaults to 1234.
+    The OTP is stored in Redis with a 5-minute expiry.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [email]
+          properties:
+            email:
+              type: string
+              format: email
+              maxLength: 100
+              example: user@example.com
+  responses:
+    200:
+      description: Magic link email sent successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: integer
+                    description: User ID
+                    example: 42
+                  message:
+                    type: string
+                    example: Email sent to user!
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

@@ -1,0 +1,93 @@
+get:
+  tags: [Auth]
+  summary: Verify invitation token (GET)
+  description: >
+    Verifies an invitation token via query params.
+    Redirects to the frontend with query parameters (token, email, and optional error).
+  parameters:
+    - in: query
+      name: token
+      required: true
+      schema:
+        type: string
+      description: Invitation token
+    - in: query
+      name: email
+      required: true
+      schema:
+        type: string
+      description: Invited user email
+  responses:
+    302:
+      description: Redirects to frontend at /auth/accept-invite with query params
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    409:
+      description: User already registered (errorCode USER_ALREADY_REGISTERED)
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/ApiResponse.yaml'
+
+post:
+  tags: [Auth]
+  summary: Verify invitation token (POST)
+  description: >
+    Verifies an invitation token via request body.
+    Returns JSON with the user data if the token is valid and the user is pending.
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [token, email]
+          properties:
+            token:
+              type: string
+              example: inv_abc123def456
+            email:
+              type: string
+              format: email
+              example: jane@company.com
+  responses:
+    200:
+      description: Invitation token is valid
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      user:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          firstName:
+                            type: string
+                          lastName:
+                            type: string
+                          email:
+                            type: string
+                          status:
+                            type: string
+                            example: pending
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    403:
+      $ref: '../../components/responses/Forbidden.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    409:
+      description: Email already registered (errorCode USER_ALREADY_REGISTERED)
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/ApiResponse.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

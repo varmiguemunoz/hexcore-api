@@ -1,0 +1,76 @@
+patch:
+  tags: [Communications]
+  summary: Update contact do-not-disturb flags
+  description: >
+    Updates one or more do-not-disturb (DND) flags on a contact. At least one
+    flag must be provided. Flags not included in the request body are left unchanged.
+    When a DND flag is `true`, the system prevents automated messages through
+    that channel for this contact.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Contact ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            dndSms:
+              type: boolean
+              description: Block outbound SMS to this contact.
+              example: true
+            dndEmail:
+              type: boolean
+              description: Block outbound emails to this contact.
+              example: false
+            dndCalls:
+              type: boolean
+              description: Block outbound calls to this contact.
+              example: false
+            dndAi:
+              type: boolean
+              description: Block AI-initiated messages to this contact.
+              example: false
+        examples:
+          blockSms:
+            summary: Block SMS only
+            value:
+              dndSms: true
+          unblockAll:
+            summary: Unblock all channels
+            value:
+              dndSms: false
+              dndEmail: false
+              dndCalls: false
+              dndAi: false
+  responses:
+    '200':
+      description: DND flags updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    $ref: '../../components/schemas/CommContact.yaml'
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '404':
+      $ref: '../../components/responses/NotFound.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

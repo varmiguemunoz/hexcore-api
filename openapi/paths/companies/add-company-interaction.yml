@@ -1,0 +1,58 @@
+post:
+  tags: [Companies]
+  summary: Add company interaction
+  description: >
+    Adds an interaction or note to a company's history.
+    Supports various interaction types such as calls, emails, meetings, etc.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Company ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          required: [type, description]
+          properties:
+            type:
+              type: string
+              enum: [call, email, meeting, contract_signed, commission_paid, referral_sent, follow_up, other]
+              example: meeting
+            description:
+              type: string
+              minLength: 5
+              maxLength: 2000
+              example: Discussed referral partnership terms and commission structure
+            interactionDate:
+              type: string
+              format: date-time
+              description: Defaults to now. Cannot be in the future.
+  responses:
+    201:
+      description: Interaction added successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Interaction added successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

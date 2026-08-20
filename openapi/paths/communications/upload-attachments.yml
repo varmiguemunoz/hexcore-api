@@ -1,0 +1,67 @@
+post:
+  tags: [Communications]
+  summary: Upload message attachments
+  description: >
+    Uploads one or more files to be used as message attachments.
+    Send a `multipart/form-data` request with files under the `files` field.
+    The returned URLs should be passed to `POST /conversations/{id}/messages`
+    in the `attachments` array. Files are stored in S3 and served via CDN.
+    Supported content types: images, PDFs, and common document formats.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      multipart/form-data:
+        schema:
+          type: object
+          properties:
+            files:
+              type: array
+              description: One or more files to upload.
+              items:
+                type: string
+                format: binary
+  responses:
+    '201':
+      description: Files uploaded successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      attachments:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            url:
+                              type: string
+                              format: uri
+                              description: CDN URL of the uploaded file.
+                              example: "https://cdn.hexcore.ai/attachments/abc123/report.pdf"
+                            filename:
+                              type: string
+                              example: "medical-report.pdf"
+                            contentType:
+                              type: string
+                              example: "application/pdf"
+                            size:
+                              type: integer
+                              description: File size in bytes.
+                              example: 204800
+    '400':
+      $ref: '../../components/responses/ValidationError.yaml'
+    '401':
+      $ref: '../../components/responses/Unauthorized.yaml'
+    '403':
+      $ref: '../../components/responses/Forbidden.yaml'
+    '500':
+      $ref: '../../components/responses/ServerError.yaml'

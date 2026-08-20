@@ -1,0 +1,174 @@
+patch:
+  tags: [Cases]
+  summary: Update case treatment section
+  description: >
+    Updates treatment fields and treatment providers for a case.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: integer
+      description: Case ID
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          minProperties: 1
+          properties:
+            treatmentType:
+              type: string
+              nullable: true
+            treatmentProvider:
+              type: string
+              nullable: true
+            treatmentStartDate:
+              type: string
+              format: date
+              nullable: true
+            estimatedDuration:
+              type: string
+              maxLength: 100
+              nullable: true
+            currentPhase:
+              type: string
+              maxLength: 100
+              nullable: true
+            nextAppointment:
+              type: string
+              format: date-time
+              nullable: true
+            treatmentNotes:
+              type: string
+              maxLength: 2000
+              nullable: true
+            treatmentProviders:
+              type: array
+              items:
+                type: object
+                required: [treatmentProvider, treatmentType, treatmentStartDate]
+                properties:
+                  id:
+                    type: integer
+                  treatmentProviderId:
+                    type: integer
+                    nullable: true
+                  treatmentProvider:
+                    type: string
+                  treatmentType:
+                    type: string
+                  treatmentStartDate:
+                    type: string
+                    format: date
+                  isStillTreating:
+                    type: string
+                    nullable: true
+                  haveAllRecords:
+                    type: string
+                    nullable: true
+                  receivedBilling:
+                    type: string
+                    nullable: true
+                  totalBill:
+                    type: number
+                    nullable: true
+                  totalBalance:
+                    type: number
+                    nullable: true
+                  attachment:
+                    type: array
+                    items:
+                      type: string
+                    nullable: true
+                  diagnoses:
+                    type: array
+                    nullable: true
+                    default: []
+                    items:
+                      type: object
+                      required:
+                        - date
+                        - code
+                        - description
+                      properties:
+                        date:
+                          type: string
+                          format: date
+                          example: "2026-03-27"
+                        code:
+                          type: string
+                          example: "DX-T"
+                        description:
+                          type: string
+                          example: "DX - Test"
+                      additionalProperties: false
+  responses:
+    200:
+      description: Case treatment updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Case treatment updated successfully
+                  data:
+                    type: object
+                    properties:
+                      treatmentInformation:
+                        type: object
+                        properties:
+                          id:
+                            type: integer
+                          treatmentType:
+                            type: string
+                            nullable: true
+                          treatmentProvider:
+                            type: string
+                            nullable: true
+                          treatmentStartDate:
+                            type: string
+                            format: date
+                            nullable: true
+                          estimatedDuration:
+                            type: string
+                            nullable: true
+                          currentPhase:
+                            type: string
+                            nullable: true
+                          nextAppointment:
+                            type: string
+                            format: date-time
+                            nullable: true
+                          treatmentNotes:
+                            type: string
+                            nullable: true
+                          providers:
+                            type: array
+                            items:
+                              type: object
+                          summary:
+                            type: object
+                            properties:
+                              providersCount:
+                                type: integer
+                              totalBill:
+                                type: number
+                              totalBalance:
+                                type: number
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    404:
+      $ref: '../../components/responses/NotFound.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

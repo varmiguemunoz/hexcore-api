@@ -1,0 +1,17 @@
+type: object
+required:
+  - from
+  - to
+  - isOpen
+properties:
+  from:
+    type: string
+    pattern: '^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$'
+    example: '09:00 AM'
+  to:
+    type: string
+    pattern: '^(0?[1-9]|1[0-2]):[0-5][0-9]\s?(AM|PM)$'
+    example: '05:00 PM'
+  isOpen:
+    type: boolean
+    example: true

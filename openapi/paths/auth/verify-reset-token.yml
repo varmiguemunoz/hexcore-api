@@ -1,0 +1,34 @@
+post:
+  tags: [Auth]
+  summary: Verify reset password token
+  description: >
+    Verifies a password reset token stored in Redis.
+    Returns the associated email if the token is valid.
+  parameters:
+    - in: query
+      name: token
+      required: true
+      schema:
+        type: string
+      description: Password reset token
+  responses:
+    200:
+      description: Token is valid
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              success:
+                type: boolean
+                example: true
+              message:
+                type: string
+                example: Token is valid.
+              email:
+                type: string
+                example: user@example.com
+    400:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

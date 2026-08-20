@@ -1,0 +1,33 @@
+delete:
+  tags: [Users]
+  summary: Logout (DELETE)
+  description: >
+    Invalidates the current user session by deleting the Redis key.
+    Returns an error if no active session exists.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  responses:
+    200:
+      description: Logout successful
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: logout Successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      description: Login required — no active session found
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/schemas/ApiResponse.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

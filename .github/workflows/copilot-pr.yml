@@ -1,0 +1,25 @@
+name: Copilot PR Scan
+run-name: Copilot Scan - PR #${{ github.event.pull_request.number }}
+
+on:
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
+
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+
+concurrency:
+  group: copilot-pr-scan-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  copilot-pr-scan:
+    uses: ScyllaOps/actions/.github/workflows/copilot-pr-scan.yml@main
+    with:
+      languages: javascript

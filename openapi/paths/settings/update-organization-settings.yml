@@ -1,0 +1,79 @@
+patch:
+  tags: [Settings]
+  summary: Update organization settings
+  description: >
+    Updates the organization settings. Only provided fields are updated.
+  security:
+    - bearerAuth: []
+  parameters:
+    - $ref: '../../components/parameters/AuthorizationHeader.yaml'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            companyName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            legalName:
+              type: string
+              minLength: 2
+              maxLength: 255
+            email:
+              type: string
+              format: email
+              maxLength: 255
+            phone:
+              type: string
+              minLength: 10
+              maxLength: 20
+            website:
+              type: string
+              maxLength: 255
+              example: https://example.com
+            address:
+              type: string
+              maxLength: 255
+            city:
+              type: string
+              maxLength: 100
+            state:
+              type: string
+              maxLength: 50
+            zipCode:
+              type: string
+              maxLength: 10
+            taxId:
+              type: string
+              maxLength: 50
+            businessType:
+              type: string
+              enum: [Medical Services, Legal Services, Healthcare Technology, Other]
+            timezone:
+              type: string
+              maxLength: 50
+            currency:
+              type: string
+              enum: [USD, EUR, GBP, CAD, AUD]
+  responses:
+    200:
+      description: Organization settings updated successfully
+      content:
+        application/json:
+          schema:
+            allOf:
+              - $ref: '../../components/schemas/ApiResponse.yaml'
+              - type: object
+                properties:
+                  message:
+                    type: string
+                    example: Organization settings updated successfully
+    401:
+      $ref: '../../components/responses/Unauthorized.yaml'
+    422:
+      $ref: '../../components/responses/ValidationError.yaml'
+    500:
+      $ref: '../../components/responses/ServerError.yaml'

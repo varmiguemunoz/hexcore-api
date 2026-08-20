@@ -1,0 +1,14 @@
+description: Resource not found
+content:
+  application/json:
+    schema:
+      allOf:
+        - $ref: '../schemas/ApiResponse.yaml'
+        - type: object
+          properties:
+            success:
+              example: false
+            status:
+              example: 404
+            message:
+              example: Resource not found
